@@ -15,17 +15,13 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { Checkbox } from '@/components/ui/checkbox';
+
+const socialNetworks = ['Instagram', 'Facebook', 'TikTok', 'YouTube'] as const;
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -33,7 +29,14 @@ const formSchema = z.object({
   }),
   instagram: z.string().optional(),
   influencerTime: z.string().optional(),
-  mainSocialNetwork: z.enum(['Instagram', 'Facebook', 'TikTok', 'YouTube']),
+  mainSocialNetworks: z
+    .array(z.string())
+    .refine((value) => value.some((item) => item), {
+      message: 'Você precisa selecionar pelo menos uma rede social.',
+    })
+    .refine((value) => value.length <= 2, {
+      message: 'Você pode selecionar no máximo duas redes sociais.',
+    }),
   niche: z.string().optional(),
   monetization: z.enum([
     'Publis / parcerias',
@@ -74,6 +77,7 @@ export default function NewLeadPage() {
       name: '',
       instagram: '',
       influencerTime: '',
+      mainSocialNetworks: [],
       niche: '',
       whatsapp: '',
       email: '',
@@ -144,35 +148,68 @@ export default function NewLeadPage() {
                 />
                 <FormField
                   control={form.control}
-                  name="mainSocialNetwork"
-                  render={({ field }) => (
+                  name="mainSocialNetworks"
+                  render={() => (
                     <FormItem>
-                      <FormLabel>Qual rede social você tem mais audiência?</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Selecione uma rede social" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="Instagram">Instagram</SelectItem>
-                          <SelectItem value="Facebook">Facebook</SelectItem>
-                          <SelectItem value="TikTok">TikTok</SelectItem>
-                          <SelectItem value="YouTube">YouTube</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <div className="mb-4">
+                        <FormLabel className="text-base">
+                          Qual rede social você tem mais audiência?
+                        </FormLabel>
+                        <FormDescription>
+                          Selecione até duas opções.
+                        </FormDescription>
+                      </div>
+                      {socialNetworks.map((item) => (
+                        <FormField
+                          key={item}
+                          control={form.control}
+                          name="mainSocialNetworks"
+                          render={({ field }) => {
+                            return (
+                              <FormItem
+                                key={item}
+                                className="flex flex-row items-start space-x-3 space-y-0"
+                              >
+                                <FormControl>
+                                  <Checkbox
+                                    checked={field.value?.includes(item)}
+                                    onCheckedChange={(checked) => {
+                                      return checked
+                                        ? field.onChange([
+                                            ...(field.value || []),
+                                            item,
+                                          ])
+                                        : field.onChange(
+                                            field.value?.filter(
+                                              (value) => value !== item
+                                            )
+                                          );
+                                    }}
+                                  />
+                                </FormControl>
+                                <FormLabel className="font-normal">
+                                  {item}
+                                </FormLabel>
+                              </FormItem>
+                            );
+                          }}
+                        />
+                      ))}
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                 <FormField
+                <FormField
                   control={form.control}
                   name="niche"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Nicho de atuação?</FormLabel>
                       <FormControl>
-                        <Input placeholder="Ex: Fitness, Culinária" {...field} />
+                        <Input
+                          placeholder="Ex: Fitness, Culinária"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -183,34 +220,60 @@ export default function NewLeadPage() {
               {/* Qualificação */}
               <div className="space-y-6">
                 <h3 className="text-lg font-medium">Qualificação do Lead</h3>
-                
+
                 <FormField
                   control={form.control}
                   name="monetization"
                   render={({ field }) => (
                     <FormItem className="space-y-3">
-                      <FormLabel>Como você ganha dinheiro atualmente com sua audiência?</FormLabel>
+                      <FormLabel>
+                        Como você ganha dinheiro atualmente com sua audiência?
+                      </FormLabel>
                       <FormControl>
-                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
+                        <RadioGroup
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          className="flex flex-col space-y-1"
+                        >
                           <FormItem className="flex items-center space-x-3 space-y-0">
-                            <FormControl><RadioGroupItem value="Publis / parcerias" /></FormControl>
-                            <FormLabel className="font-normal">Publis / parcerias</FormLabel>
-                          </FormItem>
-                           <FormItem className="flex items-center space-x-3 space-y-0">
-                            <FormControl><RadioGroupItem value="Consultorias individuais" /></FormControl>
-                            <FormLabel className="font-normal">Consultorias individuais</FormLabel>
-                          </FormItem>
-                          <FormItem className="flex items-center space-x-3 space-y-0">
-                            <FormControl><RadioGroupItem value="Produtos físicos" /></FormControl>
-                            <FormLabel className="font-normal">Produtos físicos</FormLabel>
-                          </FormItem>
-                           <FormItem className="flex items-center space-x-3 space-y-0">
-                            <FormControl><RadioGroupItem value="Ainda não monetizo" /></FormControl>
-                            <FormLabel className="font-normal">Ainda não monetizo</FormLabel>
+                            <FormControl>
+                              <RadioGroupItem value="Publis / parcerias" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Publis / parcerias
+                            </FormLabel>
                           </FormItem>
                           <FormItem className="flex items-center space-x-3 space-y-0">
-                            <FormControl><RadioGroupItem value="Infoprodutos" /></FormControl>
-                            <FormLabel className="font-normal">Infoprodutos</FormLabel>
+                            <FormControl>
+                              <RadioGroupItem value="Consultorias individuais" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Consultorias individuais
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="Produtos físicos" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Produtos físicos
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="Ainda não monetizo" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Ainda não monetizo
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="Infoprodutos" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Infoprodutos
+                            </FormLabel>
                           </FormItem>
                         </RadioGroup>
                       </FormControl>
@@ -218,30 +281,53 @@ export default function NewLeadPage() {
                     </FormItem>
                   )}
                 />
-                
+
                 <FormField
                   control={form.control}
                   name="currentSituation"
                   render={({ field }) => (
                     <FormItem className="space-y-3">
-                      <FormLabel>Qual dessas frases mais representa você hoje?</FormLabel>
+                      <FormLabel>
+                        Qual dessas frases mais representa você hoje?
+                      </FormLabel>
                       <FormControl>
-                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
+                        <RadioGroup
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          className="flex flex-col space-y-1"
+                        >
                           <FormItem className="flex items-center space-x-3 space-y-0">
-                            <FormControl><RadioGroupItem value="Tenho engajamento, mas não sei transformar em vendas." /></FormControl>
-                            <FormLabel className="font-normal">Tenho engajamento, mas não sei transformar em vendas.</FormLabel>
+                            <FormControl>
+                              <RadioGroupItem value="Tenho engajamento, mas não sei transformar em vendas." />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Tenho engajamento, mas não sei transformar em
+                              vendas.
+                            </FormLabel>
                           </FormItem>
                           <FormItem className="flex items-center space-x-3 space-y-0">
-                            <FormControl><RadioGroupItem value="Estou esgotado(a) com horas de consultoria." /></FormControl>
-                            <FormLabel className="font-normal">Estou esgotado(a) com horas de consultoria.</FormLabel>
+                            <FormControl>
+                              <RadioGroupItem value="Estou esgotado(a) com horas de consultoria." />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Estou esgotado(a) com horas de consultoria.
+                            </FormLabel>
                           </FormItem>
                           <FormItem className="flex items-center space-x-3 space-y-0">
-                            <FormControl><RadioGroupItem value="Minha receita é instável, sobe e desce." /></FormControl>
-                            <FormLabel className="font-normal">Minha receita é instável, sobe e desce.</FormLabel>
+                            <FormControl>
+                              <RadioGroupItem value="Minha receita é instável, sobe e desce." />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Minha receita é instável, sobe e desce.
+                            </FormLabel>
                           </FormItem>
                           <FormItem className="flex items-center space-x-3 space-y-0">
-                            <FormControl><RadioGroupItem value="Não faço ideia por onde começar." /></FormControl>
-                            <FormLabel className="font-normal">Não faço ideia por onde começar.</FormLabel>
+                            <FormControl>
+                              <RadioGroupItem value="Não faço ideia por onde começar." />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Não faço ideia por onde começar.
+                            </FormLabel>
                           </FormItem>
                         </RadioGroup>
                       </FormControl>
@@ -255,21 +341,40 @@ export default function NewLeadPage() {
                   name="monthlyGoal"
                   render={({ field }) => (
                     <FormItem className="space-y-3">
-                      <FormLabel>Se você tivesse um produto digital rodando no automático, quanto gostaria de faturar por mês?</FormLabel>
+                      <FormLabel>
+                        Se você tivesse um produto digital rodando no
+                        automático, quanto gostaria de faturar por mês?
+                      </FormLabel>
                       <FormControl>
-                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                                <FormControl><RadioGroupItem value="R$ 5k" /></FormControl>
-                                <FormLabel className="font-normal">R$ 5k</FormLabel>
-                            </FormItem>
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                                <FormControl><RadioGroupItem value="R$ 10k" /></FormControl>
-                                <FormLabel className="font-normal">R$ 10k</FormLabel>
-                            </FormItem>
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                                <FormControl><RadioGroupItem value="R$ 20k+" /></FormControl>
-                                <FormLabel className="font-normal">R$ 20k+</FormLabel>
-                            </FormItem>
+                        <RadioGroup
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          className="flex flex-col space-y-1"
+                        >
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="R$ 5k" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              R$ 5k
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="R$ 10k" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              R$ 10k
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="R$ 20k+" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              R$ 20k+
+                            </FormLabel>
+                          </FormItem>
                         </RadioGroup>
                       </FormControl>
                       <FormMessage />
@@ -282,21 +387,40 @@ export default function NewLeadPage() {
                   name="weeklyHours"
                   render={({ field }) => (
                     <FormItem className="space-y-3">
-                      <FormLabel>Quantas horas por semana você está disposto(a) a investir para estruturar esse crescimento?</FormLabel>
+                      <FormLabel>
+                        Quantas horas por semana você está disposto(a) a
+                        investir para estruturar esse crescimento?
+                      </FormLabel>
                       <FormControl>
-                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                                <FormControl><RadioGroupItem value="Até 3 horas" /></FormControl>
-                                <FormLabel className="font-normal">Até 3 horas</FormLabel>
-                            </FormItem>
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                                <FormControl><RadioGroupItem value="Entre 3 e 10 horas" /></FormControl>
-                                <FormLabel className="font-normal">Entre 3 e 10 horas</FormLabel>
-                            </FormItem>
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                                <FormControl><RadioGroupItem value="Mais de 10 horas" /></FormControl>
-                                <FormLabel className="font-normal">Mais de 10 horas</FormLabel>
-                            </FormItem>
+                        <RadioGroup
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          className="flex flex-col space-y-1"
+                        >
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="Até 3 horas" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Até 3 horas
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="Entre 3 e 10 horas" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Entre 3 e 10 horas
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="Mais de 10 horas" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Mais de 10 horas
+                            </FormLabel>
+                          </FormItem>
                         </RadioGroup>
                       </FormControl>
                       <FormMessage />
@@ -307,23 +431,42 @@ export default function NewLeadPage() {
                 <FormField
                   control={form.control}
                   name="paidTraffic"
-                   render={({ field }) => (
+                  render={({ field }) => (
                     <FormItem className="space-y-3">
-                      <FormLabel>Você estaria disposto(a) a investir em tráfego pago junto com a Leadium para acelerar os resultados?</FormLabel>
-                       <FormControl>
-                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                                <FormControl><RadioGroupItem value="Sim, estou pronto." /></FormControl>
-                                <FormLabel className="font-normal">Sim, estou pronto.</FormLabel>
-                            </FormItem>
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                                <FormControl><RadioGroupItem value="Talvez, quero entender melhor." /></FormControl>
-                                <FormLabel className="font-normal">Talvez, quero entender melhor.</FormLabel>
-                            </FormItem>
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                                <FormControl><RadioGroupItem value="Não, não tenho interesse." /></FormControl>
-                                <FormLabel className="font-normal">Não, não tenho interesse.</FormLabel>
-                            </FormItem>
+                      <FormLabel>
+                        Você estaria disposto(a) a investir em tráfego pago
+                        junto com a Leadium para acelerar os resultados?
+                      </FormLabel>
+                      <FormControl>
+                        <RadioGroup
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          className="flex flex-col space-y-1"
+                        >
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="Sim, estou pronto." />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Sim, estou pronto.
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="Talvez, quero entender melhor." />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Talvez, quero entender melhor.
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="Não, não tenho interesse." />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Não, não tenho interesse.
+                            </FormLabel>
+                          </FormItem>
                         </RadioGroup>
                       </FormControl>
                       <FormMessage />
@@ -334,23 +477,42 @@ export default function NewLeadPage() {
                 <FormField
                   control={form.control}
                   name="startDate"
-                   render={({ field }) => (
+                  render={({ field }) => (
                     <FormItem className="space-y-3">
-                      <FormLabel>Quando você gostaria de começar a transformar sua audiência em faturamento previsível?</FormLabel>
+                      <FormLabel>
+                        Quando você gostaria de começar a transformar sua
+                        audiência em faturamento previsível?
+                      </FormLabel>
                       <FormControl>
-                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1">
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                                <FormControl><RadioGroupItem value="Agora" /></FormControl>
-                                <FormLabel className="font-normal">Agora</FormLabel>
-                            </FormItem>
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                                <FormControl><RadioGroupItem value="Nos próximos 30 dias" /></FormControl>
-                                <FormLabel className="font-normal">Nos próximos 30 dias</FormLabel>
-                            </FormItem>
-                            <FormItem className="flex items-center space-x-3 space-y-0">
-                                <FormControl><RadioGroupItem value="Ainda estou pensando" /></FormControl>
-                                <FormLabel className="font-normal">Ainda estou pensando</FormLabel>
-                            </FormItem>
+                        <RadioGroup
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          className="flex flex-col space-y-1"
+                        >
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="Agora" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Agora
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="Nos próximos 30 dias" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Nos próximos 30 dias
+                            </FormLabel>
+                          </FormItem>
+                          <FormItem className="flex items-center space-x-3 space-y-0">
+                            <FormControl>
+                              <RadioGroupItem value="Ainda estou pensando" />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                              Ainda estou pensando
+                            </FormLabel>
+                          </FormItem>
                         </RadioGroup>
                       </FormControl>
                       <FormMessage />
@@ -358,7 +520,7 @@ export default function NewLeadPage() {
                   )}
                 />
               </div>
-              
+
               {/* Dados de Agendamento */}
               <div className="space-y-4">
                 <h3 className="text-lg font-medium">Dados de Agendamento</h3>
@@ -388,7 +550,7 @@ export default function NewLeadPage() {
                     </FormItem>
                   )}
                 />
-                 <FormField
+                <FormField
                   control={form.control}
                   name="social1"
                   render={({ field }) => (
@@ -401,7 +563,7 @@ export default function NewLeadPage() {
                     </FormItem>
                   )}
                 />
-                 <FormField
+                <FormField
                   control={form.control}
                   name="social2"
                   render={({ field }) => (
