@@ -1,6 +1,15 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import {
+  Line,
+  LineChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+} from "recharts";
 import {
   Card,
   CardContent,
@@ -8,60 +17,86 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@/components/ui/chart";
-import type { Lead } from "@/types";
+import type { Lead, LeadStatus } from "@/types";
+import { leadStatuses } from "@/lib/data";
+import { subDays, format } from "date-fns";
 
-const chartConfig = {
-  leads: {
-    label: "Leads",
-    color: "hsl(var(--primary))",
-  },
-} satisfies ChartConfig;
+const colors = [
+  "#8884d8",
+  "#82ca9d",
+  "#ffc658",
+  "#ff8042",
+  "#0088FE",
+  "#00C49F",
+  "#FFBB28",
+  "#FF8042",
+];
 
-interface LeadsByStatusChartProps {
-  leads: Lead[];
-}
+export function LeadsByStatusChart({ leads }: { leads: Lead[] }) {
+  const last30Days = Array.from({ length: 30 }, (_, i) =>
+    format(subDays(new Date(), i), "yyyy-MM-dd")
+  ).reverse();
 
-export function LeadsByStatusChart({ leads }: LeadsByStatusChartProps) {
-    const data = leads.reduce((acc, lead) => {
-        const status = lead.status;
-        const existingStatus = acc.find((item) => item.status === status);
-        if (existingStatus) {
-            existingStatus.leads++;
-        } else {
-            acc.push({ status, leads: 1 });
-        }
-        return acc;
-    }, [] as { status: string; leads: number }[]);
+  const dataByStatus = leadStatuses.map((status) => {
+    return {
+      name: status,
+      data: last30Days.map((date) => {
+        return {
+          date,
+          count: leads.filter(
+            (lead) =>
+              lead.status === status &&
+              format(new Date(lead.entryDate), "yyyy-MM-dd") <= date
+          ).length,
+        };
+      }),
+    };
+  });
 
+  const formattedData = last30Days.map((date, index) => {
+    const entry: { date: string; [key: string]: any } = { date };
+    dataByStatus.forEach((status) => {
+      entry[status.name] = status.data[index].count;
+    });
+    return entry;
+  });
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Leads by Status</CardTitle>
-        <CardDescription>Distribution of leads across different stages.</CardDescription>
+        <CardTitle>Evolução de Leads por Status</CardTitle>
+        <CardDescription>
+          Acompanhe o crescimento de leads em cada etapa nos últimos 30 dias.
+        </CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig} className="h-[300px] w-full">
-          <BarChart accessibilityLayer data={data}>
-            <CartesianGrid vertical={false} />
+        <ResponsiveContainer width="100%" height={350}>
+          <LineChart data={formattedData}>
+            <CartesianGrid strokeDasharray="3 3" />
             <XAxis
-              dataKey="status"
-              tickLine={false}
-              tickMargin={10}
-              axisLine={false}
-              tickFormatter={(value) => value.slice(0, 3)}
+              dataKey="date"
+              tickFormatter={(str) => format(new Date(str), "dd/MM")}
             />
             <YAxis />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <Bar dataKey="leads" fill="var(--color-leads)" radius={4} />
-          </BarChart>
-        </ChartContainer>
+            <Tooltip
+              contentStyle={{
+                backgroundColor: "hsl(var(--background))",
+                borderColor: "hsl(var(--border))",
+              }}
+            />
+            <Legend />
+            {leadStatuses.map((status, index) => (
+              <Line
+                key={status}
+                type="monotone"
+                dataKey={status}
+                stroke={colors[index % colors.length]}
+                strokeWidth={2}
+                dot={false}
+              />
+            ))}
+          </LineChart>
+        </ResponsiveContainer>
       </CardContent>
     </Card>
   );

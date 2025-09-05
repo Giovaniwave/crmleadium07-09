@@ -25,10 +25,12 @@ export function SidebarNav() {
         <SidebarMenuItem key={href}>
           <Link href={href} legacyBehavior passHref>
             <SidebarMenuButton
+              size="lg"
               isActive={pathname.startsWith(href)}
               tooltip={label}
+              className="text-base"
             >
-              <Icon />
+              <Icon className="size-5" />
               <span>{label}</span>
             </SidebarMenuButton>
           </Link>

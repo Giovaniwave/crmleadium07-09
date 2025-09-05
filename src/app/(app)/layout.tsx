@@ -19,15 +19,15 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
-          <Link href="/dashboard" className="flex items-center gap-2">
+          <Link href="/dashboard" className="flex items-center gap-3">
             <SidebarMenuButton
               size="lg"
               className="pointer-events-none w-full !bg-transparent !p-0"
               asChild
             >
               <div>
-                <Logo className="size-8 shrink-0 text-sidebar-primary" />
-                <span className="text-xl font-semibold">LeadFlow</span>
+                <Logo className="size-9 shrink-0 text-sidebar-primary" />
+                <span className="text-2xl font-semibold">LeadFlow</span>
               </div>
             </SidebarMenuButton>
           </Link>
@@ -37,18 +37,18 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </SidebarContent>
         <SidebarFooter className="group-data-[collapsible=icon]:hidden">
           <div className="flex items-center gap-2">
-            <Bell className="size-4" />
+            <Bell className="size-5" />
             <span>Notifications</span>
           </div>
           <div className="flex items-center gap-2">
-            <Settings className="size-4" />
+            <Settings className="size-5" />
             <span>Settings</span>
           </div>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="flex flex-col">
         <Header />
-        <main className="flex-1 overflow-y-auto bg-background">
+        <main className="flex-1 overflow-y-auto bg-gray-50/50">
           {children}
         </main>
       </SidebarInset>
