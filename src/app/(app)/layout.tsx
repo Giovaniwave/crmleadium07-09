@@ -39,14 +39,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <SidebarNav />
         </SidebarContent>
         <SidebarFooter className="group-data-[collapsible=icon]:hidden">
-          <div className="flex items-center gap-2">
-            <Bell className="size-5" />
-            <span>Notifications</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Settings className="size-5" />
-            <span>Settings</span>
-          </div>
+          
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
