@@ -28,10 +28,10 @@ export function SidebarNav() {
               size="lg"
               isActive={pathname.startsWith(href)}
               tooltip={label}
-              className="text-base pl-[10%]"
+              className="pl-[10%]"
             >
-              <Icon className="size-5" />
-              <span>{label}</span>
+              <Icon className="size-6" />
+              <span className="text-lg">{label}</span>
             </SidebarMenuButton>
           </Link>
         </SidebarMenuItem>
