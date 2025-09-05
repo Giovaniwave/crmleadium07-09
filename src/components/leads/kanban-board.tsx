@@ -12,14 +12,15 @@ import { db } from '@/lib/firebase';
 import { toast } from '@/hooks/use-toast';
 import { leadStatuses } from '@/lib/utils';
 
-function KanbanCard({ lead }: { lead: Lead }) {
+function KanbanCard({ lead, onClick }: { lead: Lead, onClick: () => void }) {
   return (
     <Card
-      className="mb-4 cursor-grab active:cursor-grabbing"
+      className="mb-4 cursor-pointer active:cursor-grabbing"
       draggable
       onDragStart={(e) => {
         e.dataTransfer.setData('leadId', lead.id);
       }}
+      onClick={onClick}
     >
       <CardContent className="p-4">
         <div className="flex justify-between items-start">
@@ -49,10 +50,12 @@ function KanbanColumn({
   status,
   leads,
   onDrop,
+  onLeadClick,
 }: {
   status: LeadStatus;
   leads: Lead[];
   onDrop: (status: LeadStatus, leadId: string) => void;
+  onLeadClick: (lead: Lead) => void;
 }) {
   const [isOver, setIsOver] = useState(false);
 
@@ -99,7 +102,7 @@ function KanbanColumn({
       <div className="p-4 h-full">
         {leads.length > 0 ? (
           leads.map((lead) => (
-            <KanbanCard key={lead.id} lead={lead} />
+            <KanbanCard key={lead.id} lead={lead} onClick={() => onLeadClick(lead)} />
           ))
         ) : (
            <div className="flex h-full items-center justify-center">
@@ -111,7 +114,7 @@ function KanbanColumn({
   );
 }
 
-export function KanbanBoard({ leads: initialLeads }: { leads: Lead[] }) {
+export function KanbanBoard({ leads: initialLeads, onLeadClick }: { leads: Lead[], onLeadClick: (lead: Lead) => void; }) {
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
 
   useEffect(() => {
@@ -162,6 +165,7 @@ export function KanbanBoard({ leads: initialLeads }: { leads: Lead[] }) {
           status={status}
           leads={leads.filter((lead) => lead.status === status)}
           onDrop={handleDrop}
+          onLeadClick={onLeadClick}
         />
       ))}
     </div>

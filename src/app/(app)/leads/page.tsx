@@ -13,10 +13,12 @@ import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import type { Lead } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LeadDetailsSheet } from "@/components/leads/lead-details-sheet";
 
 export default function LeadsPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
 
   useEffect(() => {
     const unsubscribe = onSnapshot(collection(db, 'leads'), (snapshot) => {
@@ -27,6 +29,16 @@ export default function LeadsPage() {
 
     return () => unsubscribe();
   }, []);
+
+  const handleLeadClick = (lead: Lead) => {
+    setSelectedLead(lead);
+  };
+
+  const handleSheetOpenChange = (open: boolean) => {
+    if (!open) {
+      setSelectedLead(null);
+    }
+  };
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
@@ -46,12 +58,17 @@ export default function LeadsPage() {
           <TabsTrigger value="lista">Lista</TabsTrigger>
         </TabsList>
         <TabsContent value="kanban" className="m-0">
-          {loading ? <Skeleton className="h-[600px] w-full" /> : <KanbanBoard leads={leads} />}
+          {loading ? <Skeleton className="h-[600px] w-full" /> : <KanbanBoard leads={leads} onLeadClick={handleLeadClick} />}
         </TabsContent>
         <TabsContent value="lista" className="space-y-4">
-           {loading ? <Skeleton className="h-[600px] w-full" /> : <DataTable columns={columns} data={leads} filterKey="name" />}
+           {loading ? <Skeleton className="h-[600px] w-full" /> : <DataTable columns={columns({ onDetailsClick: handleLeadClick })} data={leads} filterKey="name" />}
         </TabsContent>
       </Tabs>
+      <LeadDetailsSheet 
+        lead={selectedLead}
+        open={!!selectedLead}
+        onOpenChange={handleSheetOpenChange}
+      />
     </div>
   );
 }

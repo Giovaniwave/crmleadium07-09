@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
@@ -15,7 +16,11 @@ import { Button } from "@/components/ui/button";
 import { MoreHorizontal, Star, User } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 
-export const columns: ColumnDef<Lead>[] = [
+type ColumnsProps = {
+  onDetailsClick: (lead: Lead) => void;
+}
+
+export const columns = ({ onDetailsClick }: ColumnsProps): ColumnDef<Lead>[] => [
   {
     id: "select",
     header: ({ table }) => (
@@ -120,7 +125,7 @@ export const columns: ColumnDef<Lead>[] = [
               Copiar ID do Lead
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Ver detalhes</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onDetailsClick(lead)}>Ver detalhes</DropdownMenuItem>
             <DropdownMenuItem>Editar</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

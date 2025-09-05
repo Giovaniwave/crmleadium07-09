@@ -1,3 +1,4 @@
+
 export type LeadStatus =
   | 'Novo'
   | 'Em Contato'
@@ -10,6 +11,19 @@ export type Lead = {
   id: string;
   name: string;
   email: string;
+  instagram?: string;
+  influencerTime?: string;
+  mainSocialNetworks?: string[];
+  niche?: string;
+  monetization?: string;
+  currentSituation?: string;
+  monthlyGoal?: string;
+  weeklyHours?: string;
+  paidTraffic?: string;
+  startDate?: string;
+  whatsapp?: string;
+  social1?: string;
+  social2?: string;
   company: string;
   status: LeadStatus;
   entryDate: string;
