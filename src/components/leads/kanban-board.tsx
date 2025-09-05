@@ -56,11 +56,11 @@ function KanbanColumn({
 
   const statusColors: Record<LeadStatus, string> = {
     'Novo': 'bg-blue-100 dark:bg-blue-900/20',
-    'Em Contato': 'bg-cyan-100 dark:bg-cyan-900/20',
+    'Em Contato': 'bg-orange-100 dark:bg-orange-900/20',
     'Em Negociação': 'bg-yellow-100 dark:bg-yellow-900/20',
     'Contratado': 'bg-green-100 dark:bg-green-900/20',
     'Remarketing': 'bg-purple-100 dark:bg-purple-900/20',
-    'Finalizado': 'bg-gray-100 dark:bg-gray-900/20',
+    'Finalizado': 'bg-red-100 dark:bg-red-900/20',
   };
 
   return (
