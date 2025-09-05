@@ -13,15 +13,12 @@ import {
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { LogOut, User } from "lucide-react";
 import { useAuth } from "./auth-provider";
-import { useRouter } from "next/navigation";
 
 export function Header() {
   const { user, logout } = useAuth();
-  const router = useRouter();
 
   const handleLogout = async () => {
     await logout();
-    router.push('/login');
   };
 
   return (
