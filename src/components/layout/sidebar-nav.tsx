@@ -35,7 +35,7 @@ export function SidebarNav() {
               tooltip={label}
               className="pl-[10%] group-data-[collapsible=icon]:justify-center"
             >
-              <Icon className="size-7 group-data-[collapsible=icon]:size-8" />
+              <Icon className="size-7 group-data-[collapsible=icon]:size-7" />
               <span className="text-lg group-data-[collapsible=icon]:hidden">{label}</span>
             </SidebarMenuButton>
           </Link>
