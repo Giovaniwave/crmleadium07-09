@@ -69,7 +69,7 @@ export default function DashboardPage() {
                 <Skeleton className="h-28" />
                 <Skeleton className="h-28" />
             </div>
-            <div className="mt-6 grid grid-cols-1 gap-6">
+            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <Skeleton className="h-[450px]" />
                 <Skeleton className="h-[300px]" />
             </div>
@@ -113,14 +113,14 @@ export default function DashboardPage() {
           bgColor="bg-purple-100"
         />
       </div>
-      <div className="mt-6 grid grid-cols-1 gap-6">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <LeadsByStatusChart leads={leads} />
         <Card>
           <CardHeader>
             <CardTitle>Leads Recentes</CardTitle>
           </CardHeader>
           <CardContent>
-            <Table>
+             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Cliente</TableHead>
@@ -128,26 +128,37 @@ export default function DashboardPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {recentLeads.map((lead) => (
-                  <TableRow key={lead.id}>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100">
-                           <User className="h-5 w-5 text-black" />
+                {recentLeads.length > 0 ? (
+                  recentLeads.map((lead) => (
+                    <TableRow key={lead.id}>
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100">
+                             <User className="h-5 w-5 text-black" />
+                          </div>
+                          <div>
+                            <p className="font-medium">{lead.name}</p>
+                            <p className="text-sm text-muted-foreground">
+                              {lead.email}
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="font-medium">{lead.name}</p>
-                          <p className="text-sm text-muted-foreground">
-                            {lead.email}
-                          </p>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className={cn(statusColors[lead.status])}>{lead.status}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={cn(statusColors[lead.status])}>{lead.status}</Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell
+                      colSpan={2}
+                      className="h-24 text-center"
+                    >
+                      Nenhum lead recente.
                     </TableCell>
                   </TableRow>
-                ))}
+                )}
               </TableBody>
             </Table>
           </CardContent>

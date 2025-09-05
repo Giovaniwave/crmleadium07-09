@@ -4,7 +4,7 @@
 import type { Lead, LeadStatus } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Star, User } from 'lucide-react';
 import { doc, updateDoc } from 'firebase/firestore';
@@ -97,33 +97,49 @@ function KanbanColumn({
         </h3>
       </div>
       <div className="p-4 h-full">
-        {leads.map((lead) => (
-          <KanbanCard key={lead.id} lead={lead} />
-        ))}
+        {leads.length > 0 ? (
+          leads.map((lead) => (
+            <KanbanCard key={lead.id} lead={lead} />
+          ))
+        ) : (
+           <div className="flex h-full items-center justify-center">
+                <p className="text-xs text-muted-foreground">Arraste um lead para cá</p>
+           </div>
+        )}
       </div>
     </div>
   );
 }
 
-export function KanbanBoard({ initialLeads }: { initialLeads: Lead[] }) {
+export function KanbanBoard({ leads: initialLeads }: { leads: Lead[] }) {
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
 
+  useEffect(() => {
+    setLeads(initialLeads);
+  }, [initialLeads]);
+
+
   const handleDrop = async (newStatus: LeadStatus, leadId: string) => {
+    const leadToUpdate = leads.find(lead => lead.id === leadId);
+    if (leadToUpdate && leadToUpdate.status === newStatus) return;
+    
+    setLeads((prevLeads) =>
+      prevLeads.map((lead) =>
+        lead.id === leadId ? { ...lead, status: newStatus } : lead
+      )
+    );
+
     const leadRef = doc(db, 'leads', leadId);
     try {
       await updateDoc(leadRef, { status: newStatus });
-      setLeads((prevLeads) =>
-        prevLeads.map((lead) =>
-          lead.id === leadId ? { ...lead, status: newStatus } : lead
-        )
-      );
       toast({
           title: "Status Atualizado!",
           description: `O lead foi movido para "${newStatus}".`
       })
     } catch (error) {
         console.error("Error updating lead status: ", error);
-        toast({
+         setLeads(initialLeads);
+         toast({
             title: "Erro!",
             description: "Não foi possível atualizar o status do lead.",
             variant: "destructive"
