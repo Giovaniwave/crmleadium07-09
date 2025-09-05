@@ -26,6 +26,7 @@ import { Badge } from "@/components/ui/badge";
 import type { LeadStatus } from "@/types";
 import { cn } from "@/lib/utils";
 import { Skeleton } from '@/components/ui/skeleton';
+import { differenceInDays, startOfMonth } from 'date-fns';
 
 const statusColors: Record<LeadStatus, string> = {
   'Novo': 'bg-blue-500/10 text-blue-600 border-blue-500/20',
@@ -54,9 +55,26 @@ export default function DashboardPage() {
   const totalLeads = leads.length;
   const contractedLeads = leads.filter(
     (lead) => lead.status === "Contratado"
-  ).length;
+  );
   const conversionRate =
-    totalLeads > 0 ? ((contractedLeads / totalLeads) * 100).toFixed(1) : "0";
+    totalLeads > 0 ? ((contractedLeads.length / totalLeads) * 100).toFixed(1) : "0";
+
+  const avgClosingTime = () => {
+    if (contractedLeads.length === 0) return "N/A";
+    const totalDays = contractedLeads.reduce((acc, lead) => {
+        if (lead.entryDate && lead.closingDate) {
+            return acc + differenceInDays(new Date(lead.closingDate), new Date(lead.entryDate));
+        }
+        return acc;
+    }, 0);
+    const avg = Math.round(totalDays / contractedLeads.length);
+    return `${avg} dia(s)`;
+  }
+
+  const newLeadsThisMonth = leads.filter(lead => {
+    const entryDate = new Date(lead.entryDate);
+    return entryDate >= startOfMonth(new Date());
+  }).length;
 
   const recentLeads = leads.sort((a, b) => new Date(b.entryDate).getTime() - new Date(a.entryDate).getTime()).slice(0, 5);
 
@@ -71,7 +89,19 @@ export default function DashboardPage() {
             </div>
             <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <Skeleton className="h-[450px]" />
-                <Skeleton className="h-[300px]" />
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Leads Recentes</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="space-y-4">
+                            <Skeleton className="h-12 w-full" />
+                            <Skeleton className="h-12 w-full" />
+                            <Skeleton className="h-12 w-full" />
+                            <Skeleton className="h-12 w-full" />
+                        </div>
+                    </CardContent>
+                </Card>
             </div>
         </div>
     )
@@ -92,13 +122,13 @@ export default function DashboardPage() {
           title="Taxa de Conversão"
           value={`${conversionRate}%`}
           icon={CheckCircle}
-          description={`${contractedLeads} leads contratados`}
+          description={`${contractedLeads.length} leads contratados`}
           iconColor="text-green-500"
           bgColor="bg-green-100"
         />
         <StatsCard
           title="Tempo Médio Fechamento"
-          value="14 dias"
+          value={avgClosingTime()}
           icon={Clock}
           description="Desde o primeiro contato"
           iconColor="text-yellow-500"
@@ -106,9 +136,9 @@ export default function DashboardPage() {
         />
         <StatsCard
           title="Novos Leads (Mês)"
-          value="23"
+          value={newLeadsThisMonth.toString()}
           icon={Users}
-          description="+5.2% vs mês passado"
+          description="Leads recebidos este mês"
           iconColor="text-purple-500"
           bgColor="bg-purple-100"
         />

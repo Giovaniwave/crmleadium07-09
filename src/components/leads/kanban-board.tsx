@@ -131,7 +131,12 @@ export function KanbanBoard({ leads: initialLeads }: { leads: Lead[] }) {
 
     const leadRef = doc(db, 'leads', leadId);
     try {
-      await updateDoc(leadRef, { status: newStatus });
+      const updateData: { status: LeadStatus; closingDate?: string } = { status: newStatus };
+      if (newStatus === 'Contratado') {
+        updateData.closingDate = new Date().toISOString();
+      }
+      await updateDoc(leadRef, updateData);
+
       toast({
           title: "Status Atualizado!",
           description: `O lead foi movido para "${newStatus}".`

@@ -13,6 +13,7 @@ export type Lead = {
   company: string;
   status: LeadStatus;
   entryDate: string;
+  closingDate?: string; // Add closingDate
   score: number | null;
   rationale: string | null;
   agent: {
