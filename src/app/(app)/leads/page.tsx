@@ -1,0 +1,34 @@
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { KanbanBoard } from "@/components/leads/kanban-board";
+import { Button } from "@/components/ui/button";
+import { PlusCircle } from "lucide-react";
+import { DataTable } from "@/components/data-table";
+import { columns } from "@/components/leads/columns";
+import { mockLeads } from "@/lib/data";
+
+export default function LeadsPage() {
+  return (
+    <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+      <div className="flex items-center justify-between space-y-2">
+        <h2 className="text-3xl font-bold tracking-tight">Leads</h2>
+        <div className="flex items-center space-x-2">
+          <Button>
+            <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Lead
+          </Button>
+        </div>
+      </div>
+      <Tabs defaultValue="kanban" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="kanban">Kanban</TabsTrigger>
+          <TabsTrigger value="lista">Lista</TabsTrigger>
+        </TabsList>
+        <TabsContent value="kanban" className="m-0">
+          <KanbanBoard />
+        </TabsContent>
+        <TabsContent value="lista" className="space-y-4">
+          <DataTable columns={columns} data={mockLeads} filterKey="name" />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

@@ -1,0 +1,133 @@
+"use client";
+
+import type { ColumnDef } from "@tanstack/react-table";
+import type { Lead } from "@/types";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { MoreHorizontal, Star } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+
+export const columns: ColumnDef<Lead>[] = [
+  {
+    id: "select",
+    header: ({ table }) => (
+      <Checkbox
+        checked={
+          table.getIsAllPageRowsSelected() ||
+          (table.getIsSomePageRowsSelected() && "indeterminate")
+        }
+        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+        aria-label="Select all"
+      />
+    ),
+    cell: ({ row }) => (
+      <Checkbox
+        checked={row.getIsSelected()}
+        onCheckedChange={(value) => row.toggleSelected(!!value)}
+        aria-label="Select row"
+      />
+    ),
+    enableSorting: false,
+    enableHiding: false,
+  },
+  {
+    accessorKey: "name",
+    header: "Cliente",
+    cell: ({ row }) => {
+      const lead = row.original;
+      return (
+        <div className="flex items-center gap-3">
+          <Avatar>
+            <AvatarImage src={lead.avatar} alt={lead.name} />
+            <AvatarFallback>{lead.name.charAt(0)}</AvatarFallback>
+          </Avatar>
+          <div>
+            <div className="font-medium">{lead.name}</div>
+            <div className="text-sm text-muted-foreground">{lead.email}</div>
+          </div>
+        </div>
+      );
+    },
+  },
+  {
+    accessorKey: "status",
+    header: "Status",
+    cell: ({ row }) => {
+      return <Badge variant="secondary">{row.getValue("status")}</Badge>;
+    },
+  },
+  {
+    accessorKey: "score",
+    header: "Score",
+    cell: ({ row }) => {
+      const score = row.original.score;
+      if (!score) return <span className="text-muted-foreground">-</span>;
+      return (
+        <Badge variant={score > 80 ? 'default' : 'outline'}>
+          <Star className="mr-1 h-3 w-3" />
+          {score}
+        </Badge>
+      );
+    },
+  },
+  {
+    accessorKey: "entryDate",
+    header: "Data de Entrada",
+    cell: ({ row }) => {
+      const date = new Date(row.getValue("entryDate"));
+      return new Intl.DateTimeFormat("pt-BR").format(date);
+    },
+  },
+  {
+    accessorKey: "agent",
+    header: "Responsável",
+    cell: ({ row }) => {
+        const agent = row.original.agent;
+        return (
+            <div className="flex items-center gap-2">
+                <Avatar className="h-6 w-6">
+                    <AvatarImage src={agent.avatar} alt={agent.name} />
+                    <AvatarFallback>{agent.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <span className="text-sm">{agent.name}</span>
+            </div>
+        )
+    }
+  },
+  {
+    id: "actions",
+    cell: ({ row }) => {
+      const lead = row.original;
+      return (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="h-8 w-8 p-0">
+              <span className="sr-only">Open menu</span>
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuLabel>Ações</DropdownMenuLabel>
+            <DropdownMenuItem
+              onClick={() => navigator.clipboard.writeText(lead.id)}
+            >
+              Copiar ID do Lead
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>Ver detalhes</DropdownMenuItem>
+            <DropdownMenuItem>Editar</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      );
+    },
+  },
+];
