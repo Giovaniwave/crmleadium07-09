@@ -10,15 +10,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { LogOut, User } from "lucide-react";
 
 export function Header() {
-  const isMobile = useIsMobile();
-
   return (
     <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
-      {isMobile && <SidebarTrigger />}
+      <SidebarTrigger className="hidden md:flex" />
       <div className="flex w-full items-center justify-end gap-4">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
