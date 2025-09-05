@@ -45,7 +45,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </div>
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset className="flex flex-col">
+      <SidebarInset>
         <main className="flex-1 overflow-y-auto bg-gray-50/50">
           {children}
         </main>

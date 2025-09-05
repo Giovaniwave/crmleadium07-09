@@ -6,14 +6,14 @@ import {
   SidebarMenuButton,
 } from '@/components/ui/sidebar';
 import { usePathname } from 'next/navigation';
-import { DollarSign, LayoutDashboard, Star, Users } from 'lucide-react';
+import { Home, Users, DollarSign, Award } from 'lucide-react';
 import Link from 'next/link';
 
 const menuItems = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/dashboard', label: 'Dashboard', icon: Home },
   { href: '/leads', label: 'Leads', icon: Users },
   { href: '/financas', label: 'Finanças', icon: DollarSign },
-  { href: '/experts', label: 'Experts', icon: Star },
+  { href: '/experts', label: 'Experts', icon: Award },
 ];
 
 export function SidebarNav() {
