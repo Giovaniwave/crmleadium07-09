@@ -28,7 +28,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               className="shrink-0 object-contain"
             />
           </Link>
-          <SidebarTrigger className="group-data-[collapsible=icon]:block hidden" />
+          <SidebarTrigger className="group-data-[collapsible=icon]:hidden" />
         </SidebarHeader>
         <SidebarContent>
           <SidebarNav />
