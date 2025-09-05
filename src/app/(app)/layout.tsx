@@ -21,8 +21,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <Link href="/dashboard" className="flex items-center justify-start p-4">
             <Image
               src="https://i.ibb.co/XfwSQ84z/logoofic-removebg-preview.png"
-              width={120}
-              height={30}
+              width={132}
+              height={33}
               alt="LeadFlow Logo"
               className="shrink-0 object-contain"
             />

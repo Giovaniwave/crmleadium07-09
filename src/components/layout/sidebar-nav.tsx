@@ -10,7 +10,7 @@ import {
   LayoutDashboard,
   ClipboardList,
   Landmark,
-  Sparkles,
+  Star,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -18,7 +18,7 @@ const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/leads', label: 'Leads', icon: ClipboardList },
   { href: '/financas', label: 'Finanças', icon: Landmark },
-  { href: '/experts', label: 'Experts', icon: Sparkles },
+  { href: '/experts', label: 'Experts', icon: Star },
 ];
 
 export function SidebarNav() {
