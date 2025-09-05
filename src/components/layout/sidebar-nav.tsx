@@ -33,7 +33,7 @@ export function SidebarNav() {
               size="lg"
               isActive={pathname.startsWith(href)}
               tooltip={label}
-              className="pl-[10%] group-data-[collapsible=icon]:justify-center"
+              className="pl-[10%] group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:pl-0"
             >
               <Icon className="size-7 group-data-[collapsible=icon]:size-5" />
               <span className="text-lg group-data-[collapsible=icon]:hidden">{label}</span>
