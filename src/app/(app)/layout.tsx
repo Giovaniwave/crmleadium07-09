@@ -6,6 +6,7 @@ import {
   SidebarInset,
   SidebarFooter,
   SidebarMenuButton,
+  SidebarTrigger,
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import { SidebarNav } from '@/components/layout/sidebar-nav';
@@ -16,9 +17,9 @@ import Image from 'next/image';
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader>
-          <Link href="/dashboard" className="flex items-center justify-start p-4">
+      <Sidebar collapsible="icon">
+        <SidebarHeader className="flex items-center justify-between p-4">
+          <Link href="/dashboard" className="flex items-center justify-start">
             <Image
               src="https://i.ibb.co/XfwSQ84z/logoofic-removebg-preview.png"
               width={132}
@@ -27,6 +28,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               className="shrink-0 object-contain"
             />
           </Link>
+          <SidebarTrigger className="group-data-[collapsible=icon]:block hidden" />
         </SidebarHeader>
         <SidebarContent>
           <SidebarNav />
