@@ -18,7 +18,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
-          <Link href="/dashboard" className="flex items-center justify-center p-4">
+          <Link href="/dashboard" className="flex items-center justify-start p-4">
             <Image
               src="https://i.ibb.co/XfwSQ84z/logoofic-removebg-preview.png"
               width={120}
