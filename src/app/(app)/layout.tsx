@@ -24,7 +24,14 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               width={132}
               height={33}
               alt="LeadFlow Logo"
-              className="shrink-0 object-contain"
+              className="shrink-0 object-contain group-data-[collapsible=icon]:hidden"
+            />
+             <Image
+              src="https://i.ibb.co/hJxTM1kc/logoiconesa-removebg-preview.png"
+              width={40}
+              height={40}
+              alt="LeadFlow Icon"
+              className="shrink-0 object-contain hidden group-data-[collapsible=icon]:block"
             />
           </Link>
         </SidebarHeader>
