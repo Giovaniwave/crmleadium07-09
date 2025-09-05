@@ -18,6 +18,18 @@ import {
 } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import type { LeadStatus } from "@/types";
+import { cn } from "@/lib/utils";
+
+const statusColors: Record<LeadStatus, string> = {
+  'Novo': 'bg-blue-500/10 text-blue-600 border-blue-500/20',
+  'Em Contato': 'bg-orange-500/10 text-orange-600 border-orange-500/20',
+  'Em Negociação': 'bg-yellow-500/10 text-yellow-600 border-yellow-500/20',
+  'Contratado': 'bg-green-500/10 text-green-600 border-green-500/20',
+  'Remarketing': 'bg-purple-500/10 text-purple-600 border-purple-500/20',
+  'Finalizado': 'bg-red-500/10 text-red-600 border-red-500/20',
+};
+
 
 export default function DashboardPage() {
   const totalLeads = mockLeads.length;
@@ -99,7 +111,7 @@ export default function DashboardPage() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="secondary">{lead.status}</Badge>
+                      <Badge variant="outline" className={cn(statusColors[lead.status])}>{lead.status}</Badge>
                     </TableCell>
                   </TableRow>
                 ))}
