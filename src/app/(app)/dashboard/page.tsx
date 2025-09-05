@@ -1,7 +1,7 @@
 import { mockLeads } from "@/lib/data";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { LeadsByStatusChart } from "@/components/dashboard/leads-by-status-chart";
-import { Activity, CheckCircle, Clock, Users } from "lucide-react";
+import { Activity, CheckCircle, Clock, Users, User } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -96,12 +96,9 @@ export default function DashboardPage() {
                   <TableRow key={lead.id}>
                     <TableCell>
                       <div className="flex items-center gap-3">
-                        <Avatar className="h-8 w-8">
-                          <AvatarImage src={lead.avatar} alt={lead.name} />
-                          <AvatarFallback>
-                            {lead.name.charAt(0)}
-                          </AvatarFallback>
-                        </Avatar>
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100">
+                           <User className="h-5 w-5 text-black" />
+                        </div>
                         <div>
                           <p className="font-medium">{lead.name}</p>
                           <p className="text-sm text-muted-foreground">

@@ -11,13 +11,11 @@ export type Lead = {
   name: string;
   email: string;
   company: string;
-  avatar: string;
   status: LeadStatus;
   entryDate: string;
   score: number | null;
   rationale: string | null;
   agent: {
     name: string;
-    avatar: string;
   };
 };

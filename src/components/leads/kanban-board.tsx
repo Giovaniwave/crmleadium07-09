@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
-import { Star } from 'lucide-react';
+import { Star, User } from 'lucide-react';
 
 function KanbanCard({ lead }: { lead: Lead }) {
   return (
@@ -21,10 +21,9 @@ function KanbanCard({ lead }: { lead: Lead }) {
       <CardContent className="p-4">
         <div className="flex justify-between items-start">
           <p className="font-semibold text-sm">{lead.name}</p>
-          <Avatar className="h-8 w-8">
-            <AvatarImage src={lead.avatar} alt={lead.name} />
-            <AvatarFallback>{lead.name[0]}</AvatarFallback>
-          </Avatar>
+          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100">
+             <User className="h-5 w-5 text-black" />
+          </div>
         </div>
         <p className="text-xs text-muted-foreground">{lead.company}</p>
         {lead.score && (

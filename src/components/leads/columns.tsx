@@ -2,7 +2,6 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import type { Lead } from "@/types";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -13,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Star } from "lucide-react";
+import { MoreHorizontal, Star, User } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 
 export const columns: ColumnDef<Lead>[] = [
@@ -46,10 +45,9 @@ export const columns: ColumnDef<Lead>[] = [
       const lead = row.original;
       return (
         <div className="flex items-center gap-3">
-          <Avatar>
-            <AvatarImage src={lead.avatar} alt={lead.name} />
-            <AvatarFallback>{lead.name.charAt(0)}</AvatarFallback>
-          </Avatar>
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100">
+             <User className="h-6 w-6 text-black" />
+           </div>
           <div>
             <div className="font-medium">{lead.name}</div>
             <div className="text-sm text-muted-foreground">{lead.email}</div>
@@ -94,10 +92,9 @@ export const columns: ColumnDef<Lead>[] = [
         const agent = row.original.agent;
         return (
             <div className="flex items-center gap-2">
-                <Avatar className="h-6 w-6">
-                    <AvatarImage src={agent.avatar} alt={agent.name} />
-                    <AvatarFallback>{agent.name.charAt(0)}</AvatarFallback>
-                </Avatar>
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gray-100">
+                    <User className="h-4 w-4 text-black" />
+                </div>
                 <span className="text-sm">{agent.name}</span>
             </div>
         )

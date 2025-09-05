@@ -15,14 +15,12 @@ export const mockLeads: Lead[] = [
     name: 'Alice Johnson',
     email: 'alice.j@example.com',
     company: 'Innovate Corp',
-    avatar: 'https://i.pravatar.cc/150?u=alice',
     status: 'Novo',
     entryDate: '2024-07-20',
     score: 85,
     rationale: 'High engagement with marketing materials.',
     agent: {
       name: 'John Doe',
-      avatar: 'https://i.pravatar.cc/150?u=johndoe',
     },
   },
   {
@@ -30,14 +28,12 @@ export const mockLeads: Lead[] = [
     name: 'Bob Williams',
     email: 'bob.w@example.com',
     company: 'Solutions Inc.',
-    avatar: 'https://i.pravatar.cc/150?u=bob',
     status: 'Em Contato',
     entryDate: '2024-07-18',
     score: 72,
     rationale: 'Responded to initial outreach.',
     agent: {
       name: 'Jane Smith',
-      avatar: 'https://i.pravatar.cc/150?u=janesmith',
     },
   },
   {
@@ -45,14 +41,12 @@ export const mockLeads: Lead[] = [
     name: 'Charlie Brown',
     email: 'charlie.b@example.com',
     company: 'Tech Gadgets',
-    avatar: 'https://i.pravatar.cc/150?u=charlie',
     status: 'Em Negociação',
     entryDate: '2024-07-15',
     score: 91,
     rationale: 'Budget confirmed, decision-maker identified.',
     agent: {
       name: 'John Doe',
-      avatar: 'https://i.pravatar.cc/150?u=johndoe',
     },
   },
   {
@@ -60,14 +54,12 @@ export const mockLeads: Lead[] = [
     name: 'Diana Prince',
     email: 'diana.p@example.com',
     company: 'Global Enterprises',
-    avatar: 'https://i.pravatar.cc/150?u=diana',
     status: 'Contratado',
     entryDate: '2024-06-25',
     score: 98,
     rationale: 'Contract signed.',
     agent: {
       name: 'Jane Smith',
-      avatar: 'https://i.pravatar.cc/150?u=janesmith',
     },
   },
   {
@@ -75,14 +67,12 @@ export const mockLeads: Lead[] = [
     name: 'Ethan Hunt',
     email: 'ethan.h@example.com',
     company: 'Secure Systems',
-    avatar: 'https://i.pravatar.cc/150?u=ethan',
     status: 'Remarketing',
     entryDate: '2024-05-10',
     score: 45,
     rationale: 'Initial interest but went cold. Nurture campaign.',
     agent: {
       name: 'John Doe',
-      avatar: 'https://i.pravatar.cc/150?u=johndoe',
     },
   },
   {
@@ -90,14 +80,12 @@ export const mockLeads: Lead[] = [
     name: 'Fiona Glenanne',
     email: 'fiona.g@example.com',
     company: 'Creative Co.',
-    avatar: 'https://i.pravatar.cc/150?u=fiona',
     status: 'Finalizado',
     entryDate: '2024-07-01',
     score: 30,
     rationale: 'Not a good fit for our services.',
     agent: {
       name: 'Jane Smith',
-      avatar: 'https://i.pravatar.cc/150?u=janesmith',
     },
   },
   {
@@ -105,14 +93,12 @@ export const mockLeads: Lead[] = [
     name: 'George Constanza',
     email: 'george.c@example.com',
     company: 'Vandelay Industries',
-    avatar: 'https://i.pravatar.cc/150?u=george',
     status: 'Novo',
     entryDate: '2024-07-21',
     score: null,
     rationale: null,
     agent: {
       name: 'John Doe',
-      avatar: 'https://i.pravatar.cc/150?u=johndoe',
     },
   },
   {
@@ -120,14 +106,12 @@ export const mockLeads: Lead[] = [
     name: 'Hannah Montana',
     email: 'hannah.m@example.com',
     company: 'Music Stars',
-    avatar: 'https://i.pravatar.cc/150?u=hannah',
     status: 'Em Contato',
     entryDate: '2024-07-19',
     score: 68,
     rationale: 'Downloaded a whitepaper.',
     agent: {
       name: 'Jane Smith',
-      avatar: 'https://i.pravatar.cc/150?u=janesmith',
     },
   },
   {
@@ -135,14 +119,12 @@ export const mockLeads: Lead[] = [
     name: 'Ian Malcolm',
     email: 'ian.m@example.com',
     company: 'Chaos Theory LLC',
-    avatar: 'https://i.pravatar.cc/150?u=ian',
     status: 'Contratado',
     entryDate: '2024-06-12',
     score: 95,
     rationale: 'Strong referral and immediate need.',
      agent: {
       name: 'John Doe',
-      avatar: 'https://i.pravatar.cc/150?u=johndoe',
     },
   },
   {
@@ -150,14 +132,12 @@ export const mockLeads: Lead[] = [
     name: 'Jack Sparrow',
     email: 'jack.s@example.com',
     company: 'Black Pearl Trading',
-    avatar: 'https://i.pravatar.cc/150?u=jack',
     status: 'Em Negociação',
     entryDate: '2024-07-11',
     score: 88,
     rationale: 'Negotiating terms, high potential value.',
     agent: {
       name: 'Jane Smith',
-      avatar: 'https://i.pravatar.cc/150?u=janesmith',
     },
   },
 ];
