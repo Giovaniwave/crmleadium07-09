@@ -21,16 +21,15 @@ import type { Lead, LeadStatus } from "@/types";
 import { leadStatuses } from "@/lib/data";
 import { subDays, format } from "date-fns";
 
-const colors = [
-  "#8884d8",
-  "#82ca9d",
-  "#ffc658",
-  "#ff8042",
-  "#0088FE",
-  "#00C49F",
-  "#FFBB28",
-  "#FF8042",
-];
+const statusColors: Record<LeadStatus, string> = {
+  'Novo': '#3b82f6', // blue
+  'Em Contato': '#f97316', // orange
+  'Em Negociação': '#facc15', // yellow
+  'Contratado': '#22c55e', // green
+  'Remarketing': '#a855f7', // purple
+  'Finalizado': '#ef4444', // red
+};
+
 
 export function LeadsByStatusChart({ leads }: { leads: Lead[] }) {
   const last30Days = Array.from({ length: 30 }, (_, i) =>
@@ -85,12 +84,12 @@ export function LeadsByStatusChart({ leads }: { leads: Lead[] }) {
               }}
             />
             <Legend />
-            {leadStatuses.map((status, index) => (
+            {leadStatuses.map((status) => (
               <Line
                 key={status}
                 type="monotone"
                 dataKey={status}
-                stroke={colors[index % colors.length]}
+                stroke={statusColors[status]}
                 strokeWidth={2}
                 dot={false}
               />
