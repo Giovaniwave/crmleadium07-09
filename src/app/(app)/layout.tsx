@@ -18,22 +18,19 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
-          <Link href="/dashboard" className="flex items-center gap-3">
+          <Link href="/dashboard" className="flex items-center justify-center">
             <SidebarMenuButton
               size="lg"
-              className="pointer-events-none w-full !bg-transparent !p-0"
+              className="pointer-events-none !bg-transparent !p-0"
               asChild
             >
-              <div className="flex items-center gap-2">
-                <Image
-                  src="https://i.ibb.co/k4kFzD4/Inserir-um-t-tulo-2-removebg-preview.png"
-                  width={36}
-                  height={36}
-                  alt="LeadFlow Logo"
-                  className="shrink-0"
-                />
-                <span className="text-2xl font-semibold">LeadFlow</span>
-              </div>
+              <Image
+                src="https://i.ibb.co/8LJdjyyR/Inserir-um-t-tulo-2-removebg-preview.png"
+                width={40}
+                height={40}
+                alt="LeadFlow Logo"
+                className="shrink-0"
+              />
             </SidebarMenuButton>
           </Link>
         </SidebarHeader>
