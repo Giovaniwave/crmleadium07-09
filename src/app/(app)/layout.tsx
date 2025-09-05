@@ -29,7 +29,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 width={40}
                 height={40}
                 alt="LeadFlow Logo"
-                className="shrink-0"
+                className="shrink-0 object-contain"
               />
             </SidebarMenuButton>
           </Link>
