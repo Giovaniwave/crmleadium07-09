@@ -55,7 +55,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
-      <Card className="w-full max-w-sm">
+      <Card className="w-full max-w-sm bg-black text-white">
         <CardHeader className="text-center">
             <Image 
                 src="https://i.ibb.co/XfwSQ84z/logoofic-removebg-preview.png"
@@ -65,7 +65,7 @@ export default function LoginPage() {
                 className="mx-auto mb-4"
             />
           <CardTitle>Bem-vindo de volta!</CardTitle>
-          <CardDescription>Faça login para acessar seu painel.</CardDescription>
+          <CardDescription className="text-gray-400">Faça login para acessar seu painel.</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -77,7 +77,12 @@ export default function LoginPage() {
                   <FormItem>
                     <FormLabel>E-mail</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="seu@email.com" {...field} />
+                      <Input 
+                        type="email" 
+                        placeholder="seu@email.com" 
+                        {...field} 
+                        className="bg-gray-800 border-gray-700 text-white placeholder:text-gray-500"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -90,13 +95,18 @@ export default function LoginPage() {
                   <FormItem>
                     <FormLabel>Senha</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="********" {...field} />
+                      <Input 
+                        type="password" 
+                        placeholder="********" 
+                        {...field} 
+                        className="bg-gray-800 border-gray-700 text-white placeholder:text-gray-500"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+              <Button type="submit" className="w-full bg-white text-black hover:bg-gray-200" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting ? 'Entrando...' : 'Entrar'}
               </Button>
             </form>
