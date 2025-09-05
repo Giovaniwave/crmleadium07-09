@@ -12,15 +12,9 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
       strokeLinejoin="round"
       {...props}
     >
-      <path d="M2 12h2" />
-      <path d="M20 12h2" />
-      <path d="M6.34 17.66 5 19" />
-      <path d="M19.05 4.95 17.66 6.34" />
-      <path d="m12 2 1.9 4.8-4.8 1.9L4.3 4.8z" />
-      <path d="m12 12 4.8 1.9-1.9 4.8-4.8-1.9z" />
-      <path d="M12 22v-2" />
-      <path d="m5 5 1.41-1.41" />
-      <path d="M19 19-1.41-1.41" />
+      <path d="M12 2L2 7l10 5 10-5-10-5z" />
+      <path d="M2 17l10 5 10-5" />
+      <path d="M2 12l10 5 10-5" />
     </svg>
   );
 }
