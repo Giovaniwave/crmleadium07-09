@@ -1,13 +1,16 @@
+
 'use client';
 
-import { leadStatuses, mockLeads } from '@/lib/data';
 import type { Lead, LeadStatus } from '@/types';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Star, User } from 'lucide-react';
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { toast } from '@/hooks/use-toast';
+import { leadStatuses } from '@/lib/utils';
 
 function KanbanCard({ lead }: { lead: Lead }) {
   return (
@@ -49,7 +52,7 @@ function KanbanColumn({
 }: {
   status: LeadStatus;
   leads: Lead[];
-  onDrop: (status: LeadStatus) => void;
+  onDrop: (status: LeadStatus, leadId: string) => void;
 }) {
   const [isOver, setIsOver] = useState(false);
 
@@ -62,6 +65,15 @@ function KanbanColumn({
     'Finalizado': 'bg-red-100 dark:bg-red-900/20',
   };
 
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsOver(false);
+    const leadId = e.dataTransfer.getData('leadId');
+    if (leadId) {
+      onDrop(status, leadId);
+    }
+  };
+
   return (
     <div
       onDragOver={(e) => {
@@ -69,15 +81,11 @@ function KanbanColumn({
         setIsOver(true);
       }}
       onDragLeave={() => setIsOver(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setIsOver(false);
-        onDrop(status);
-      }}
+      onDrop={handleDrop}
       className={cn(
         'flex-1 min-w-[280px] rounded-lg transition-colors',
         statusColors[status],
-        isOver && 'bg-accent/20'
+        isOver && 'ring-2 ring-primary ring-offset-2'
       )}
     >
       <div className="p-4 border-b">
@@ -97,40 +105,43 @@ function KanbanColumn({
   );
 }
 
-export function KanbanBoard() {
-  const [leads, setLeads] = useState<Lead[]>(mockLeads);
+export function KanbanBoard({ initialLeads }: { initialLeads: Lead[] }) {
+  const [leads, setLeads] = useState<Lead[]>(initialLeads);
 
-  const handleDrop = (newStatus: LeadStatus, leadId: string) => {
-    setLeads((prevLeads) =>
-      prevLeads.map((lead) =>
-        lead.id === leadId ? { ...lead, status: newStatus } : lead
-      )
-    );
+  const handleDrop = async (newStatus: LeadStatus, leadId: string) => {
+    const leadRef = doc(db, 'leads', leadId);
+    try {
+      await updateDoc(leadRef, { status: newStatus });
+      setLeads((prevLeads) =>
+        prevLeads.map((lead) =>
+          lead.id === leadId ? { ...lead, status: newStatus } : lead
+        )
+      );
+      toast({
+          title: "Status Atualizado!",
+          description: `O lead foi movido para "${newStatus}".`
+      })
+    } catch (error) {
+        console.error("Error updating lead status: ", error);
+        toast({
+            title: "Erro!",
+            description: "Não foi possível atualizar o status do lead.",
+            variant: "destructive"
+        })
+    }
   };
 
   return (
     <div
-      className="flex gap-6 overflow-x-auto p-4"
-      onDrop={(e) => {
-        const leadId = e.dataTransfer.getData('leadId');
-        const target = e.target as HTMLElement;
-        const columnEl = target.closest('[data-status]');
-        if (columnEl && leadId) {
-          const newStatus = columnEl.getAttribute('data-status') as LeadStatus;
-          handleDrop(newStatus, leadId);
-        }
-      }}
+      className="flex gap-6 overflow-x-auto p-1"
     >
       {leadStatuses.map((status) => (
-        <div key={status} data-status={status}>
-          <KanbanColumn
-            status={status}
-            leads={leads.filter((lead) => lead.status === status)}
-            onDrop={(newStatus) => {
-                // This is a fallback for dropping on the column itself
-            }}
-          />
-        </div>
+        <KanbanColumn
+          key={status}
+          status={status}
+          leads={leads.filter((lead) => lead.status === status)}
+          onDrop={handleDrop}
+        />
       ))}
     </div>
   );

@@ -1,14 +1,33 @@
 
+'use client';
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { KanbanBoard } from "@/components/leads/kanban-board";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import { DataTable } from "@/components/data-table";
 import { columns } from "@/components/leads/columns";
-import { mockLeads } from "@/lib/data";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { collection, onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import type { Lead } from "@/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function LeadsPage() {
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, 'leads'), (snapshot) => {
+      const leadsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Lead));
+      setLeads(leadsData);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
       <div className="flex items-center justify-between space-y-2">
@@ -27,10 +46,10 @@ export default function LeadsPage() {
           <TabsTrigger value="lista">Lista</TabsTrigger>
         </TabsList>
         <TabsContent value="kanban" className="m-0">
-          <KanbanBoard />
+          {loading ? <Skeleton className="h-[600px] w-full" /> : <KanbanBoard initialLeads={leads} />}
         </TabsContent>
         <TabsContent value="lista" className="space-y-4">
-          <DataTable columns={columns} data={mockLeads} filterKey="name" />
+           {loading ? <Skeleton className="h-[600px] w-full" /> : <DataTable columns={columns} data={leads} filterKey="name" />}
         </TabsContent>
       </Tabs>
     </div>

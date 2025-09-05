@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -18,8 +19,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { Lead, LeadStatus } from "@/types";
-import { leadStatuses } from "@/lib/data";
 import { subDays, format } from "date-fns";
+import { leadStatuses } from "@/lib/utils";
 
 const statusColors: Record<LeadStatus, string> = {
   'Novo': '#3b82f6', // blue

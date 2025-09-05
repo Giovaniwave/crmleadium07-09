@@ -1,4 +1,10 @@
-import { mockLeads } from "@/lib/data";
+
+'use client';
+
+import { useEffect, useState } from 'react';
+import { db } from '@/lib/firebase';
+import { collection, onSnapshot } from 'firebase/firestore';
+import type { Lead } from '@/types';
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { LeadsByStatusChart } from "@/components/dashboard/leads-by-status-chart";
 import { Activity, CheckCircle, Clock, Users, User } from "lucide-react";
@@ -16,10 +22,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import type { LeadStatus } from "@/types";
 import { cn } from "@/lib/utils";
+import { Skeleton } from '@/components/ui/skeleton';
 
 const statusColors: Record<LeadStatus, string> = {
   'Novo': 'bg-blue-500/10 text-blue-600 border-blue-500/20',
@@ -32,14 +38,44 @@ const statusColors: Record<LeadStatus, string> = {
 
 
 export default function DashboardPage() {
-  const totalLeads = mockLeads.length;
-  const contractedLeads = mockLeads.filter(
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, 'leads'), (snapshot) => {
+      const leadsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Lead));
+      setLeads(leadsData);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  const totalLeads = leads.length;
+  const contractedLeads = leads.filter(
     (lead) => lead.status === "Contratado"
   ).length;
   const conversionRate =
     totalLeads > 0 ? ((contractedLeads / totalLeads) * 100).toFixed(1) : "0";
 
-  const recentLeads = mockLeads.slice(0, 5);
+  const recentLeads = leads.sort((a, b) => new Date(b.entryDate).getTime() - new Date(a.entryDate).getTime()).slice(0, 5);
+
+  if (loading) {
+    return (
+        <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                <Skeleton className="h-28" />
+                <Skeleton className="h-28" />
+                <Skeleton className="h-28" />
+                <Skeleton className="h-28" />
+            </div>
+            <div className="mt-6 grid grid-cols-1 gap-6">
+                <Skeleton className="h-[450px]" />
+                <Skeleton className="h-[300px]" />
+            </div>
+        </div>
+    )
+  }
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
@@ -78,7 +114,7 @@ export default function DashboardPage() {
         />
       </div>
       <div className="mt-6 grid grid-cols-1 gap-6">
-        <LeadsByStatusChart leads={mockLeads} />
+        <LeadsByStatusChart leads={leads} />
         <Card>
           <CardHeader>
             <CardTitle>Leads Recentes</CardTitle>

@@ -20,6 +20,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { Checkbox } from '@/components/ui/checkbox';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 const socialNetworks = ['Instagram', 'Facebook', 'TikTok', 'YouTube'] as const;
 
@@ -86,13 +88,32 @@ export default function NewLeadPage() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    toast({
-      title: 'Lead Cadastrado!',
-      description: 'O novo lead foi cadastrado com sucesso.',
-    });
-    router.push('/leads');
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    try {
+      await addDoc(collection(db, 'leads'), {
+        ...values,
+        status: 'Novo',
+        entryDate: new Date().toISOString(),
+        score: null,
+        rationale: null,
+        agent: {
+          name: 'John Doe', // Placeholder, replace with actual agent logic
+        },
+        createdAt: serverTimestamp(),
+      });
+      toast({
+        title: 'Lead Cadastrado!',
+        description: 'O novo lead foi cadastrado com sucesso.',
+      });
+      router.push('/leads');
+    } catch (error) {
+      console.error('Error adding document: ', error);
+      toast({
+        title: 'Erro!',
+        description: 'Não foi possível cadastrar o lead.',
+        variant: 'destructive',
+      });
+    }
   }
 
   return (
@@ -174,16 +195,18 @@ export default function NewLeadPage() {
                                   <Checkbox
                                     checked={field.value?.includes(item)}
                                     onCheckedChange={(checked) => {
-                                      return checked
-                                        ? field.onChange([
-                                            ...(field.value || []),
-                                            item,
-                                          ])
-                                        : field.onChange(
-                                            field.value?.filter(
-                                              (value) => value !== item
-                                            )
-                                          );
+                                      const currentValue = field.value || [];
+                                      if (checked) {
+                                        if (currentValue.length < 2) {
+                                           field.onChange([...currentValue, item]);
+                                        }
+                                      } else {
+                                        field.onChange(
+                                          currentValue.filter(
+                                            (value) => value !== item
+                                          )
+                                        );
+                                      }
                                     }}
                                   />
                                 </FormControl>
@@ -578,7 +601,9 @@ export default function NewLeadPage() {
                 />
               </div>
 
-              <Button type="submit">Cadastrar Lead</Button>
+              <Button type="submit" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting ? 'Cadastrando...' : 'Cadastrar Lead'}
+              </Button>
             </form>
           </Form>
         </CardContent>
