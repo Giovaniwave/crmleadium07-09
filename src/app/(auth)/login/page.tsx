@@ -43,10 +43,6 @@ export default function LoginPage() {
 
       if (!querySnapshot.empty) {
         // Email existe no banco de dados
-        toast({
-          title: 'Login bem-sucedido!',
-          description: "Redirecionando para o dashboard."
-        });
         router.push('/dashboard');
       } else {
         // Email não encontrado
