@@ -2,12 +2,23 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
+import { onAuthStateChanged, updateProfile, type User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Mail, User } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { toast } from '@/hooks/use-toast';
+
+const profileFormSchema = z.object({
+  displayName: z.string().min(2, { message: 'O nome deve ter pelo menos 2 caracteres.' }),
+});
 
 const DetailItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: React.ReactNode }) => (
     <div className="flex items-start gap-4">
@@ -23,14 +34,48 @@ export default function ProfilePage() {
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const form = useForm<z.infer<typeof profileFormSchema>>({
+    resolver: zodResolver(profileFormSchema),
+    defaultValues: {
+      displayName: '',
+    },
+  });
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
+      if (currentUser) {
+        form.setValue('displayName', currentUser.displayName || '');
+      }
       setLoading(false);
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [form]);
+
+  async function onSubmit(values: z.infer<typeof profileFormSchema>) {
+    if (!user) return;
+
+    try {
+      await updateProfile(user, {
+        displayName: values.displayName,
+      });
+      // Force a re-render to get the latest user info
+      setUser({ ...user }); 
+      toast({
+        title: 'Perfil Atualizado!',
+        description: 'Seu nome de perfil foi alterado com sucesso.',
+      });
+    } catch (error) {
+      console.error('Error updating profile: ', error);
+      toast({
+        title: 'Erro!',
+        description: 'Não foi possível atualizar seu perfil.',
+        variant: 'destructive',
+      });
+    }
+  }
+
 
   if (loading) {
     return (
@@ -81,11 +126,30 @@ export default function ProfilePage() {
           <CardDescription className="text-base">{user.email}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6 p-6">
-          <h3 className="text-xl font-semibold mb-4 border-b pb-2">Detalhes da Conta</h3>
-          <div className="space-y-6">
-             <DetailItem icon={User} label="Nome do Perfil" value={user.displayName || 'Não definido'} />
-             <DetailItem icon={Mail} label="Email" value={user.email} />
-          </div>
+          
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <h3 className="text-xl font-semibold mb-4 border-b pb-2">Editar Perfil</h3>
+                <FormField
+                    control={form.control}
+                    name="displayName"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Nome do Perfil</FormLabel>
+                        <FormControl>
+                        <Input placeholder="Seu nome" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                 <DetailItem icon={Mail} label="Email" value={user.email} />
+                 <Button type="submit" disabled={form.formState.isSubmitting}>
+                    {form.formState.isSubmitting ? 'Salvando...' : 'Salvar Alterações'}
+                </Button>
+            </form>
+          </Form>
+
         </CardContent>
       </Card>
     </div>
