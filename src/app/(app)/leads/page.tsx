@@ -14,11 +14,14 @@ import { db } from "@/lib/firebase";
 import type { Lead } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LeadDetailsSheet } from "@/components/leads/lead-details-sheet";
+import { ContractLeadDialog } from "@/components/leads/contract-lead-dialog";
+
 
 export default function LeadsPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
+  const [editingLead, setEditingLead] = useState<Lead | null>(null);
 
   useEffect(() => {
     const unsubscribe = onSnapshot(collection(db, 'leads'), (snapshot) => {
@@ -30,8 +33,12 @@ export default function LeadsPage() {
     return () => unsubscribe();
   }, []);
 
-  const handleLeadClick = (lead: Lead) => {
+  const handleDetailsClick = (lead: Lead) => {
     setSelectedLead(lead);
+  };
+
+  const handleEditClick = (lead: Lead) => {
+    setEditingLead(lead);
   };
 
   const handleSheetOpenChange = (open: boolean) => {
@@ -39,6 +46,10 @@ export default function LeadsPage() {
       setSelectedLead(null);
     }
   };
+  
+  const handleDialogClose = () => {
+      setEditingLead(null);
+  }
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
@@ -58,16 +69,21 @@ export default function LeadsPage() {
           <TabsTrigger value="lista">Lista</TabsTrigger>
         </TabsList>
         <TabsContent value="kanban" className="m-0">
-          {loading ? <Skeleton className="h-[600px] w-full" /> : <KanbanBoard leads={leads} onLeadClick={handleLeadClick} />}
+          {loading ? <Skeleton className="h-[600px] w-full" /> : <KanbanBoard leads={leads} onDetailsClick={handleDetailsClick} />}
         </TabsContent>
         <TabsContent value="lista" className="space-y-4">
-           {loading ? <Skeleton className="h-[600px] w-full" /> : <DataTable columns={columns({ onDetailsClick: handleLeadClick })} data={leads} filterKey="name" />}
+           {loading ? <Skeleton className="h-[600px] w-full" /> : <DataTable columns={columns({ onDetailsClick: handleDetailsClick, onEditClick: handleEditClick })} data={leads} filterKey="name" />}
         </TabsContent>
       </Tabs>
       <LeadDetailsSheet 
         lead={selectedLead}
         open={!!selectedLead}
         onOpenChange={handleSheetOpenChange}
+      />
+      <ContractLeadDialog
+        lead={editingLead}
+        open={!!editingLead}
+        onClose={handleDialogClose}
       />
     </div>
   );

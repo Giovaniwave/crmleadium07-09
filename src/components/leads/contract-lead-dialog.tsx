@@ -26,14 +26,15 @@ import {
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Lead } from '@/types';
+import { useEffect } from 'react';
 
 const formSchema = z.object({
   implementationValue: z.coerce.number().min(0, {
     message: 'O valor deve ser positivo.',
-  }),
+  }).optional(),
   commissionPercentage: z.coerce.number().min(0).max(100, {
     message: 'A comissão deve ser entre 0 e 100%.',
-  }),
+  }).optional(),
 });
 
 type ContractLeadDialogProps = {
@@ -51,9 +52,16 @@ export function ContractLeadDialog({
     resolver: zodResolver(formSchema),
     defaultValues: {
       implementationValue: 0,
-      commissionPercentage: 40,
+      commissionPercentage: 0,
     },
   });
+
+  useEffect(() => {
+    if (lead) {
+      form.setValue('implementationValue', lead.implementationValue || 0);
+      form.setValue('commissionPercentage', lead.commissionPercentage || 0);
+    }
+  }, [lead, form]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!lead) return;
@@ -61,15 +69,13 @@ export function ContractLeadDialog({
     try {
       const leadRef = doc(db, 'leads', lead.id);
       await updateDoc(leadRef, {
-        status: 'Contratado',
-        closingDate: new Date().toISOString(),
         implementationValue: values.implementationValue,
         commissionPercentage: values.commissionPercentage,
       });
 
       toast({
-        title: 'Lead Contratado!',
-        description: `O lead "${lead.name}" foi contratado com sucesso.`,
+        title: 'Valores Atualizados!',
+        description: `Os dados financeiros do lead "${lead.name}" foram salvos.`,
       });
       form.reset();
       onClose();
@@ -77,7 +83,7 @@ export function ContractLeadDialog({
       console.error('Error updating lead: ', error);
       toast({
         title: 'Erro!',
-        description: 'Não foi possível contratar o lead.',
+        description: 'Não foi possível atualizar os valores do lead.',
         variant: 'destructive',
       });
     }
@@ -94,9 +100,9 @@ export function ContractLeadDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Contratar Lead: {lead?.name}</DialogTitle>
+          <DialogTitle>Editar Valores Financeiros: {lead?.name}</DialogTitle>
           <DialogDescription>
-            Preencha os valores acordados para finalizar a contratação.
+            Preencha os valores de implementação e comissão para este lead.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -133,7 +139,7 @@ export function ContractLeadDialog({
                 Cancelar
               </Button>
               <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Salvando...' : 'Contratar'}
+                {form.formState.isSubmitting ? 'Salvando...' : 'Salvar'}
               </Button>
             </DialogFooter>
           </form>

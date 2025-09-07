@@ -13,14 +13,15 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal, Star, User } from "lucide-react";
+import { MoreHorizontal, Star, User, Edit } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 
 type ColumnsProps = {
   onDetailsClick: (lead: Lead) => void;
+  onEditClick: (lead: Lead) => void;
 }
 
-export const columns = ({ onDetailsClick }: ColumnsProps): ColumnDef<Lead>[] => [
+export const columns = ({ onDetailsClick, onEditClick }: ColumnsProps): ColumnDef<Lead>[] => [
   {
     id: "select",
     header: ({ table }) => (
@@ -49,7 +50,7 @@ export const columns = ({ onDetailsClick }: ColumnsProps): ColumnDef<Lead>[] => 
     cell: ({ row }) => {
       const lead = row.original;
       return (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 cursor-pointer" onClick={() => onEditClick(lead)}>
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100">
              <User className="h-6 w-6 text-black" />
            </div>
@@ -119,14 +120,20 @@ export const columns = ({ onDetailsClick }: ColumnsProps): ColumnDef<Lead>[] => 
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Ações</DropdownMenuLabel>
+            <DropdownMenuItem onClick={() => onEditClick(lead)}>
+              <Edit className="mr-2 h-4 w-4" />
+              Editar Valores
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onDetailsClick(lead)}>
+              <User className="mr-2 h-4 w-4" />
+              Ver detalhes
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => navigator.clipboard.writeText(lead.id)}
             >
               Copiar ID do Lead
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => onDetailsClick(lead)}>Ver detalhes</DropdownMenuItem>
-            <DropdownMenuItem>Editar</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       );

@@ -6,30 +6,45 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { Star, User, Instagram, MessageCircle, Tag } from 'lucide-react';
+import { Star, User, Instagram, MessageCircle, Tag, MoreHorizontal, Edit } from 'lucide-react';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { toast } from '@/hooks/use-toast';
 import { leadStatuses } from '@/lib/utils';
 import { ContractLeadDialog } from './contract-lead-dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
 
-function KanbanCard({ lead, onClick }: { lead: Lead, onClick: () => void }) {
+function KanbanCard({ lead, onEditClick, onDetailsClick }: { lead: Lead, onEditClick: () => void, onDetailsClick: () => void }) {
   return (
     <Card
-      className="mb-4 cursor-pointer active:cursor-grabbing"
+      className="mb-4 group"
       draggable
       onDragStart={(e) => {
         e.dataTransfer.setData('leadId', lead.id);
         e.dataTransfer.setData('currentStatus', lead.status);
       }}
-      onClick={onClick}
     >
-      <CardContent className="p-4 space-y-3">
+      <CardContent className="p-4 space-y-3 cursor-pointer" onClick={onEditClick}>
         <div className="flex justify-between items-start">
-          <p className="font-semibold text-sm">{lead.name}</p>
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100">
-             <User className="h-5 w-5 text-black" />
-          </div>
+          <p className="font-semibold text-sm pr-2">{lead.name}</p>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={(e) => e.stopPropagation()}>
+                    <MoreHorizontal className="h-4 w-4" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => { onEditClick() }}>
+                    <Edit className="mr-2 h-4 w-4" />
+                    Editar Valores
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => { onDetailsClick() }}>
+                    <User className="mr-2 h-4 w-4" />
+                    Ver Detalhes
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
         
         <div className="space-y-2 text-xs text-muted-foreground">
@@ -74,12 +89,14 @@ function KanbanColumn({
   status,
   leads,
   onDrop,
-  onLeadClick,
+  onEditClick,
+  onDetailsClick,
 }: {
   status: LeadStatus;
   leads: Lead[];
   onDrop: (status: LeadStatus, leadId: string, currentStatus: LeadStatus) => void;
-  onLeadClick: (lead: Lead) => void;
+  onEditClick: (lead: Lead) => void;
+  onDetailsClick: (lead: Lead) => void;
 }) {
   const [isOver, setIsOver] = useState(false);
 
@@ -127,7 +144,7 @@ function KanbanColumn({
       <div className="p-4 h-full">
         {leads.length > 0 ? (
           leads.map((lead) => (
-            <KanbanCard key={lead.id} lead={lead} onClick={() => onLeadClick(lead)} />
+            <KanbanCard key={lead.id} lead={lead} onEditClick={() => onEditClick(lead)} onDetailsClick={() => onDetailsClick(lead)} />
           ))
         ) : (
            <div className="flex h-full items-center justify-center">
@@ -139,9 +156,9 @@ function KanbanColumn({
   );
 }
 
-export function KanbanBoard({ leads: initialLeads, onLeadClick }: { leads: Lead[], onLeadClick: (lead: Lead) => void; }) {
+export function KanbanBoard({ leads: initialLeads, onDetailsClick }: { leads: Lead[], onDetailsClick: (lead: Lead) => void; }) {
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
-  const [contractLead, setContractLead] = useState<Lead | null>(null);
+  const [editingLead, setEditingLead] = useState<Lead | null>(null);
 
   useEffect(() => {
     setLeads(initialLeads);
@@ -150,14 +167,6 @@ export function KanbanBoard({ leads: initialLeads, onLeadClick }: { leads: Lead[
 
   const handleDrop = async (newStatus: LeadStatus, leadId: string, currentStatus: LeadStatus) => {
     if (newStatus === currentStatus) return;
-
-    if (newStatus === 'Contratado') {
-      const leadToContract = leads.find(lead => lead.id === leadId);
-      if (leadToContract) {
-        setContractLead(leadToContract);
-      }
-      return;
-    }
     
     // Optimistic UI update
     setLeads((prevLeads) =>
@@ -168,7 +177,11 @@ export function KanbanBoard({ leads: initialLeads, onLeadClick }: { leads: Lead[
 
     const leadRef = doc(db, 'leads', leadId);
     try {
-      await updateDoc(leadRef, { status: newStatus });
+      const updateData: { status: LeadStatus, closingDate?: string } = { status: newStatus };
+      if (newStatus === 'Contratado') {
+        updateData.closingDate = new Date().toISOString();
+      }
+      await updateDoc(leadRef, updateData);
 
       toast({
           title: "Status Atualizado!",
@@ -190,9 +203,13 @@ export function KanbanBoard({ leads: initialLeads, onLeadClick }: { leads: Lead[
     }
   };
 
-  const handleContractDialogClose = () => {
-    setContractLead(null);
+  const handleEditDialogClose = () => {
+    setEditingLead(null);
   }
+
+  const handleEditClick = (lead: Lead) => {
+    setEditingLead(lead);
+  };
 
   return (
     <>
@@ -205,14 +222,15 @@ export function KanbanBoard({ leads: initialLeads, onLeadClick }: { leads: Lead[
           status={status}
           leads={leads.filter((lead) => lead.status === status)}
           onDrop={handleDrop}
-          onLeadClick={onLeadClick}
+          onEditClick={handleEditClick}
+          onDetailsClick={onDetailsClick}
         />
       ))}
     </div>
     <ContractLeadDialog 
-        lead={contractLead}
-        open={!!contractLead}
-        onClose={handleContractDialogClose}
+        lead={editingLead}
+        open={!!editingLead}
+        onClose={handleEditDialogClose}
     />
     </>
   );
