@@ -16,16 +16,18 @@ import {
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { toast } from '@/hooks/use-toast';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'E-mail inválido.' }),
-  password: z.string().min(6, { message: 'A senha deve ter pelo menos 6 caracteres.' }),
+  password: z.string(), // A senha não será verificada, mas o campo permanece na UI
 });
 
 export default function LoginPage() {
+  const router = useRouter();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -36,17 +38,29 @@ export default function LoginPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
-      toast({
-        title: 'Login bem-sucedido!',
-        description: "Você será redirecionado para o dashboard."
-      });
-      // O redirecionamento será tratado pelo AuthProvider
+      const q = query(collection(db, "leads"), where("email", "==", values.email));
+      const querySnapshot = await getDocs(q);
+
+      if (!querySnapshot.empty) {
+        // Email existe no banco de dados
+        toast({
+          title: 'Login bem-sucedido!',
+          description: "Redirecionando para o dashboard."
+        });
+        router.push('/dashboard');
+      } else {
+        // Email não encontrado
+        toast({
+          title: 'Erro de Autenticação!',
+          description: 'O e-mail fornecido não foi encontrado.',
+          variant: 'destructive',
+        });
+      }
     } catch (error) {
-      console.error('Erro ao fazer login: ', error);
+      console.error('Erro ao verificar o e-mail: ', error);
       toast({
-        title: 'Erro de Autenticação!',
-        description: 'Verifique seu e-mail e senha e tente novamente.',
+        title: 'Erro!',
+        description: 'Ocorreu um erro ao tentar fazer o login.',
         variant: 'destructive',
       });
     }
@@ -106,7 +120,7 @@ export default function LoginPage() {
                 )}
               />
               <Button type="submit" className="w-full bg-white text-black hover:bg-gray-200" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Entrando...' : 'Entrar'}
+                {form.formState.isSubmitting ? 'Verificando...' : 'Entrar'}
               </Button>
             </form>
           </Form>

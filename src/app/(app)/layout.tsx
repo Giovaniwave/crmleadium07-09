@@ -12,11 +12,9 @@ import { SidebarNav } from '@/components/layout/sidebar-nav';
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 import { Header } from '@/components/layout/header';
-import { AuthProvider } from '@/components/layout/auth-provider';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
-    <AuthProvider>
       <SidebarProvider>
         <Sidebar collapsible="icon">
           <SidebarHeader className="flex items-center justify-center p-4">
@@ -51,6 +49,5 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </main>
         </SidebarInset>
       </SidebarProvider>
-    </AuthProvider>
   );
 }
