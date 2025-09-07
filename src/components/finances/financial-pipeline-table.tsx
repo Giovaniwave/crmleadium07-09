@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import type { Lead, ImplementationPaymentStatus, LeadStatus } from '@/types';
 import { cn } from '@/lib/utils';
 import { User, Tag } from 'lucide-react';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const paymentStatusColors: Record<ImplementationPaymentStatus, string> = {
   'Não Pago': 'bg-red-500/10 text-red-600 border-red-500/20',
@@ -45,65 +46,67 @@ export function FinancialPipelineTable({ leads }: { leads: Lead[] }) {
         <CardDescription>Leads em negociação e já contratados.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Cliente</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Nicho</TableHead>
-              <TableHead className="text-right">Valor</TableHead>
-              <TableHead className="text-center">Pagamento</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {sortedLeads.length > 0 ? (
-              sortedLeads.map((lead) => (
-                <TableRow key={lead.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100">
-                        <User className="h-5 w-5 text-black" />
-                      </div>
-                      <div>
-                        <p className="font-medium">{lead.name}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {lead.email}
-                        </p>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className={cn(leadStatusColors[lead.status])}>
-                      {lead.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <Tag className="h-3.5 w-3.5 text-muted-foreground" />
-                      <span className="text-sm">{lead.niche || '-'}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right font-medium">{formatCurrency(lead.implementationValue || 0)}</TableCell>
-                  <TableCell className="text-center">
-                    {lead.status === 'Contratado' ? (
-                      <Badge variant="outline" className={cn(paymentStatusColors[lead.implementationPaymentStatus || 'Não Pago'])}>
-                        {lead.implementationPaymentStatus || 'Não Pago'}
-                      </Badge>
-                    ) : (
-                      <span className="text-muted-foreground">-</span>
-                    )}
-                  </TableCell>
+        <ScrollArea className="h-[400px]">
+            <Table>
+            <TableHeader>
+                <TableRow>
+                <TableHead>Cliente</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Nicho</TableHead>
+                <TableHead className="text-right">Valor</TableHead>
+                <TableHead className="text-center">Pagamento</TableHead>
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center">
-                  Nenhum lead em negociação ou contratado.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+                {sortedLeads.length > 0 ? (
+                sortedLeads.map((lead) => (
+                    <TableRow key={lead.id}>
+                    <TableCell>
+                        <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100">
+                            <User className="h-5 w-5 text-black" />
+                        </div>
+                        <div>
+                            <p className="font-medium">{lead.name}</p>
+                            <p className="text-sm text-muted-foreground">
+                            {lead.email}
+                            </p>
+                        </div>
+                        </div>
+                    </TableCell>
+                    <TableCell>
+                        <Badge variant="outline" className={cn(leadStatusColors[lead.status])}>
+                        {lead.status}
+                        </Badge>
+                    </TableCell>
+                    <TableCell>
+                        <div className="flex items-center gap-2">
+                        <Tag className="h-3.5 w-3.5 text-muted-foreground" />
+                        <span className="text-sm">{lead.niche || '-'}</span>
+                        </div>
+                    </TableCell>
+                    <TableCell className="text-right font-medium">{formatCurrency(lead.implementationValue || 0)}</TableCell>
+                    <TableCell className="text-center">
+                        {lead.status === 'Contratado' ? (
+                        <Badge variant="outline" className={cn(paymentStatusColors[lead.implementationPaymentStatus || 'Não Pago'])}>
+                            {lead.implementationPaymentStatus || 'Não Pago'}
+                        </Badge>
+                        ) : (
+                        <span className="text-muted-foreground">-</span>
+                        )}
+                    </TableCell>
+                    </TableRow>
+                ))
+                ) : (
+                <TableRow>
+                    <TableCell colSpan={5} className="h-24 text-center">
+                    Nenhum lead em negociação ou contratado.
+                    </TableCell>
+                </TableRow>
+                )}
+            </TableBody>
+            </Table>
+        </ScrollArea>
       </CardContent>
     </Card>
   );
