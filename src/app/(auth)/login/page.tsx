@@ -56,8 +56,8 @@ export default function LoginPage() {
         <CardHeader className="text-center">
             <Image 
                 src="https://i.ibb.co/XfwSQ84z/logoofic-removebg-preview.png"
-                width={200}
-                height={50}
+                width={170}
+                height={43}
                 alt="LeadFlow Logo"
                 className="mx-auto mb-4"
             />
