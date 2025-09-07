@@ -118,7 +118,7 @@ export default function ProfilePage() {
         <CardHeader className="items-center text-center p-6">
           <Avatar className="h-24 w-24 mb-4">
             <AvatarImage src={user.photoURL ?? ''} alt={user.displayName ?? 'User'} />
-            <AvatarFallback className="text-3xl">
+            <AvatarFallback className="text-3xl bg-black text-white">
               {user.displayName ? user.displayName.charAt(0).toUpperCase() : 'U'}
             </AvatarFallback>
           </Avatar>
