@@ -81,7 +81,7 @@ export default function DashboardPage() {
   if (loading) {
     return (
         <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Skeleton className="h-28" />
                 <Skeleton className="h-28" />
                 <Skeleton className="h-28" />
@@ -109,7 +109,7 @@ export default function DashboardPage() {
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatsCard
           title="Total de Leads"
           value={totalLeads.toString()}
@@ -150,47 +150,49 @@ export default function DashboardPage() {
             <CardTitle>Leads Recentes</CardTitle>
           </CardHeader>
           <CardContent>
-             <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Cliente</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {recentLeads.length > 0 ? (
-                  recentLeads.map((lead) => (
-                    <TableRow key={lead.id}>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100">
-                             <User className="h-5 w-5 text-black" />
+             <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Cliente</TableHead>
+                    <TableHead>Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {recentLeads.length > 0 ? (
+                    recentLeads.map((lead) => (
+                      <TableRow key={lead.id}>
+                        <TableCell>
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100">
+                              <User className="h-5 w-5 text-black" />
+                            </div>
+                            <div>
+                              <p className="font-medium">{lead.name}</p>
+                              <p className="text-sm text-muted-foreground">
+                                {lead.email}
+                              </p>
+                            </div>
                           </div>
-                          <div>
-                            <p className="font-medium">{lead.name}</p>
-                            <p className="text-sm text-muted-foreground">
-                              {lead.email}
-                            </p>
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className={cn(statusColors[lead.status])}>{lead.status}</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className={cn(statusColors[lead.status])}>{lead.status}</Badge>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell
+                        colSpan={2}
+                        className="h-24 text-center"
+                      >
+                        Nenhum lead recente.
                       </TableCell>
                     </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell
-                      colSpan={2}
-                      className="h-24 text-center"
-                    >
-                      Nenhum lead recente.
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
+                  )}
+                </TableBody>
+              </Table>
+             </div>
           </CardContent>
         </Card>
       </div>

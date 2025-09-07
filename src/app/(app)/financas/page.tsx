@@ -115,7 +115,7 @@ export default function FinancasPage() {
   return (
     <div className="flex-1 space-y-4 p-4 pt-6 md:p-8">
       <h2 className="text-3xl font-bold tracking-tight">Dashboard Financeiro</h2>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatsCard 
           title="Faturamento Potencial" 
           value={formatCurrency(potentialRevenue)} 
