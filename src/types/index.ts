@@ -8,7 +8,7 @@ export type LeadStatus =
   | 'Remarketing'
   | 'Finalizado';
 
-export type ImplementationPaymentStatus = 'Não Pago' | '50% Pago' | 'Pago Integralmente';
+export type ImplementationPaymentStatus = 'Não Pago' | '50% Pago' | 'Pago Integralmente' | 'Contrato de P/%';
 
 export type Lead = {
   id: string;

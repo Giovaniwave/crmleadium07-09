@@ -13,6 +13,7 @@ const paymentStatusColors: Record<ImplementationPaymentStatus, string> = {
   'Não Pago': 'bg-red-500/10 text-red-600 border-red-500/20',
   '50% Pago': 'bg-yellow-500/10 text-yellow-600 border-yellow-500/20',
   'Pago Integralmente': 'bg-green-500/10 text-green-600 border-green-500/20',
+  'Contrato de P/%': 'bg-green-500/10 text-green-600 border-green-500/20',
 };
 
 const leadStatusColors: Record<LeadStatus, string> = {

@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/dialog';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import type { Lead } from '@/types';
+import type { Lead, ImplementationPaymentStatus } from '@/types';
 import { useEffect } from 'react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
@@ -36,7 +36,7 @@ const formSchema = z.object({
   commissionPercentage: z.coerce.number().min(0).max(100, {
     message: 'A comissão deve ser entre 0 e 100%.',
   }).optional(),
-  implementationPaymentStatus: z.enum(['Não Pago', '50% Pago', 'Pago Integralmente']).optional(),
+  implementationPaymentStatus: z.enum(['Não Pago', '50% Pago', 'Pago Integralmente', 'Contrato de P/%']).optional(),
 });
 
 type ContractLeadDialogProps = {
@@ -72,13 +72,21 @@ export function ContractLeadDialog({
 
     try {
       const leadRef = doc(db, 'leads', lead.id);
+      
+      let paymentStatus: ImplementationPaymentStatus | undefined = values.implementationPaymentStatus;
+
+      // Logic for the new status
+      if (values.implementationValue === 0 && values.commissionPercentage && values.commissionPercentage > 0) {
+        paymentStatus = 'Contrato de P/%';
+      }
+
       const updateData: Partial<Lead> = {
         implementationValue: values.implementationValue,
         commissionPercentage: values.commissionPercentage,
-        implementationPaymentStatus: values.implementationPaymentStatus,
+        implementationPaymentStatus: paymentStatus,
       };
 
-      if (lead.status !== 'Contratado' && values.implementationValue && values.implementationValue > 0) {
+      if (lead.status !== 'Contratado' && (values.implementationValue || 0) >= 0 && (values.commissionPercentage || 0) > 0) {
         updateData.status = 'Contratado';
         updateData.closingDate = new Date().toISOString();
       }
@@ -153,6 +161,7 @@ export function ContractLeadDialog({
               render={({ field }) => (
                 <FormItem className="space-y-3">
                   <FormLabel>Status do Pagamento da Implementação</FormLabel>
+                   <FormDescription>Será definido como "Contrato de P/%" se o valor for 0 e a comissão maior que 0.</FormDescription>
                   <FormControl>
                     <RadioGroup
                       onValueChange={field.onChange}
@@ -181,6 +190,14 @@ export function ContractLeadDialog({
                         </FormControl>
                         <FormLabel className="font-normal">
                           Pago Integralmente
+                        </FormLabel>
+                      </FormItem>
+                       <FormItem className="flex items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="Contrato de P/%" />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          Contrato de P/%
                         </FormLabel>
                       </FormItem>
                     </RadioGroup>
