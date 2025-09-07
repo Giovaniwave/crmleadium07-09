@@ -47,7 +47,10 @@ export default function LeadsPage() {
     }
   };
   
-  const handleDialogClose = () => {
+  const handleDialogClose = (updatedLead?: Partial<Lead> & { id: string }) => {
+      if (updatedLead) {
+        setLeads(prevLeads => prevLeads.map(l => l.id === updatedLead.id ? {...l, ...updatedLead} : l));
+      }
       setEditingLead(null);
   }
 
@@ -69,7 +72,7 @@ export default function LeadsPage() {
           <TabsTrigger value="lista">Lista</TabsTrigger>
         </TabsList>
         <TabsContent value="kanban" className="m-0">
-          {loading ? <Skeleton className="h-[600px] w-full" /> : <KanbanBoard leads={leads} onDetailsClick={handleDetailsClick} />}
+          {loading ? <Skeleton className="h-[600px] w-full" /> : <KanbanBoard leads={leads} onDetailsClick={handleDetailsClick} onEditClick={handleEditClick} />}
         </TabsContent>
         <TabsContent value="lista" className="space-y-4">
            {loading ? <Skeleton className="h-[600px] w-full" /> : <DataTable columns={columns({ onDetailsClick: handleDetailsClick, onEditClick: handleEditClick })} data={leads} filterKey="name" />}

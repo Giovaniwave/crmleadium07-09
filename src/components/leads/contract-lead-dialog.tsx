@@ -40,7 +40,7 @@ const formSchema = z.object({
 type ContractLeadDialogProps = {
   lead: Lead | null;
   open: boolean;
-  onClose: () => void;
+  onClose: (updatedLead?: Partial<Lead> & { id: string }) => void;
 };
 
 export function ContractLeadDialog({
@@ -68,17 +68,22 @@ export function ContractLeadDialog({
 
     try {
       const leadRef = doc(db, 'leads', lead.id);
-      await updateDoc(leadRef, {
+      const updateData: Partial<Lead> = {
         implementationValue: values.implementationValue,
         commissionPercentage: values.commissionPercentage,
-      });
+        status: 'Contratado',
+        closingDate: lead.status !== 'Contratado' ? new Date().toISOString() : lead.closingDate,
+      };
+
+      await updateDoc(leadRef, updateData);
 
       toast({
-        title: 'Valores Atualizados!',
+        title: 'Lead Contratado!',
         description: `Os dados financeiros do lead "${lead.name}" foram salvos.`,
       });
+      
+      onClose({ id: lead.id, ...updateData });
       form.reset();
-      onClose();
     } catch (error) {
       console.error('Error updating lead: ', error);
       toast({
@@ -95,14 +100,20 @@ export function ContractLeadDialog({
       onClose();
     }
   };
+  
+  const title = lead?.status === 'Contratado' ? `Editar Valores: ${lead?.name}` : `Contratar Lead: ${lead?.name}`;
+  const description = lead?.status === 'Contratado'
+    ? 'Ajuste os valores de implementação e comissão para este contrato.'
+    : 'Preencha os valores para mover o lead para "Contratado".';
+
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Editar Valores Financeiros: {lead?.name}</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
-            Preencha os valores de implementação e comissão para este lead.
+            {description}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -135,11 +146,11 @@ export function ContractLeadDialog({
             />
 
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={onClose}>
+              <Button type="button" variant="outline" onClick={() => onClose()}>
                 Cancelar
               </Button>
               <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Salvando...' : 'Salvar'}
+                {form.formState.isSubmitting ? 'Salvando...' : 'Salvar e Contratar'}
               </Button>
             </DialogFooter>
           </form>

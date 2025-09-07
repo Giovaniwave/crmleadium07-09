@@ -50,7 +50,7 @@ export const columns = ({ onDetailsClick, onEditClick }: ColumnsProps): ColumnDe
     cell: ({ row }) => {
       const lead = row.original;
       return (
-        <div className="flex items-center gap-3 cursor-pointer" onClick={() => onEditClick(lead)}>
+        <div className="flex items-center gap-3 cursor-pointer" onClick={() => onDetailsClick(lead)}>
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100">
              <User className="h-6 w-6 text-black" />
            </div>

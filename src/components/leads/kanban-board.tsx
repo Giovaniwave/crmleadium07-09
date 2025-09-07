@@ -25,7 +25,7 @@ function KanbanCard({ lead, onEditClick, onDetailsClick }: { lead: Lead, onEditC
         e.dataTransfer.setData('currentStatus', lead.status);
       }}
     >
-      <CardContent className="p-4 space-y-3 cursor-pointer" onClick={onEditClick}>
+      <CardContent className="p-4 space-y-3 cursor-pointer" onClick={onDetailsClick}>
         <div className="flex justify-between items-start">
           <p className="font-semibold text-sm pr-2">{lead.name}</p>
           <DropdownMenu>
@@ -35,11 +35,11 @@ function KanbanCard({ lead, onEditClick, onDetailsClick }: { lead: Lead, onEditC
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-                <DropdownMenuItem onClick={() => { onEditClick() }}>
+                <DropdownMenuItem onClick={onEditClick}>
                     <Edit className="mr-2 h-4 w-4" />
                     Editar Valores
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => { onDetailsClick() }}>
+                <DropdownMenuItem onClick={onDetailsClick}>
                     <User className="mr-2 h-4 w-4" />
                     Ver Detalhes
                 </DropdownMenuItem>
@@ -156,7 +156,7 @@ function KanbanColumn({
   );
 }
 
-export function KanbanBoard({ leads: initialLeads, onDetailsClick }: { leads: Lead[], onDetailsClick: (lead: Lead) => void; }) {
+export function KanbanBoard({ leads: initialLeads, onDetailsClick, onEditClick }: { leads: Lead[], onDetailsClick: (lead: Lead) => void; onEditClick: (lead: Lead) => void; }) {
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
   const [editingLead, setEditingLead] = useState<Lead | null>(null);
 
@@ -167,6 +167,14 @@ export function KanbanBoard({ leads: initialLeads, onDetailsClick }: { leads: Le
 
   const handleDrop = async (newStatus: LeadStatus, leadId: string, currentStatus: LeadStatus) => {
     if (newStatus === currentStatus) return;
+
+    if (newStatus === 'Contratado') {
+        const leadToEdit = leads.find(l => l.id === leadId);
+        if (leadToEdit) {
+            handleEditClick(leadToEdit);
+        }
+        return; // Don't update status directly, dialog will handle it
+    }
     
     // Optimistic UI update
     setLeads((prevLeads) =>
@@ -177,10 +185,11 @@ export function KanbanBoard({ leads: initialLeads, onDetailsClick }: { leads: Le
 
     const leadRef = doc(db, 'leads', leadId);
     try {
-      const updateData: { status: LeadStatus, closingDate?: string } = { status: newStatus };
-      if (newStatus === 'Contratado') {
-        updateData.closingDate = new Date().toISOString();
+      const updateData: { status: LeadStatus, closingDate?: string | null } = { status: newStatus };
+      if (newStatus !== 'Contratado') {
+          updateData.closingDate = null;
       }
+
       await updateDoc(leadRef, updateData);
 
       toast({
@@ -203,7 +212,10 @@ export function KanbanBoard({ leads: initialLeads, onDetailsClick }: { leads: Le
     }
   };
 
-  const handleEditDialogClose = () => {
+  const handleEditDialogClose = (updatedLead?: Partial<Lead> & { id: string }) => {
+    if (updatedLead) {
+        setLeads(prevLeads => prevLeads.map(l => l.id === updatedLead.id ? {...l, ...updatedLead} : l));
+    }
     setEditingLead(null);
   }
 
