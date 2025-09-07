@@ -2,8 +2,8 @@
 "use client";
 
 import {
-  Line,
-  LineChart,
+  Area,
+  AreaChart,
   CartesianGrid,
   XAxis,
   YAxis,
@@ -69,10 +69,18 @@ export function LeadsByStatusChart({ leads }: { leads: Lead[] }) {
           Acompanhe o crescimento de leads em cada etapa nos últimos 30 dias.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="pl-2">
         <ResponsiveContainer width="100%" height={350}>
-          <LineChart data={formattedData}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+          <AreaChart data={formattedData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+             <defs>
+              {leadStatuses.map((status) => (
+                <linearGradient key={status} id={`color${status.replace(/\s+/g, '')}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor={statusColors[status]} stopOpacity={0.8}/>
+                  <stop offset="95%" stopColor={statusColors[status]} stopOpacity={0}/>
+                </linearGradient>
+              ))}
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
             <XAxis
               dataKey="date"
               stroke="hsl(var(--muted-foreground))"
@@ -95,18 +103,19 @@ export function LeadsByStatusChart({ leads }: { leads: Lead[] }) {
                     borderRadius: "var(--radius)",
                 }}
             />
-            <Legend wrapperStyle={{fontSize: "12px"}}/>
+            <Legend wrapperStyle={{fontSize: "12px", paddingTop: '10px'}}/>
             {leadStatuses.map((status) => (
-              <Line
+              <Area
                 key={status}
                 type="monotone"
                 dataKey={status}
+                stackId="1"
                 stroke={statusColors[status]}
-                strokeWidth={2.5}
-                dot={false}
+                strokeWidth={2}
+                fill={`url(#color${status.replace(/\s+/g, '')})`}
               />
             ))}
-          </LineChart>
+          </AreaChart>
         </ResponsiveContainer>
       </CardContent>
     </Card>
