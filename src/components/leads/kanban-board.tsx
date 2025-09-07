@@ -1,12 +1,12 @@
 
 'use client';
 
-import type { Lead, LeadStatus } from '@/types';
+import type { Lead, LeadStatus, ImplementationPaymentStatus } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { Star, User, Instagram, MessageCircle, Tag, MoreHorizontal, Edit } from 'lucide-react';
+import { Star, User, Instagram, MessageCircle, Tag, MoreHorizontal, Edit, DollarSign } from 'lucide-react';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { toast } from '@/hooks/use-toast';
@@ -14,6 +14,13 @@ import { leadStatuses } from '@/lib/utils';
 import { ContractLeadDialog } from './contract-lead-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
+
+
+const paymentStatusColors: Record<ImplementationPaymentStatus, string> = {
+    'Não Pago': 'bg-red-500/10 text-red-600 border-red-500/20',
+    '50% Pago': 'bg-yellow-500/10 text-yellow-600 border-yellow-500/20',
+    'Pago Integralmente': 'bg-green-500/10 text-green-600 border-green-500/20',
+};
 
 function KanbanCard({ lead, onEditClick, onDetailsClick }: { lead: Lead, onEditClick: () => void, onDetailsClick: () => void }) {
   return (
@@ -68,17 +75,25 @@ function KanbanCard({ lead, onEditClick, onDetailsClick }: { lead: Lead, onEditC
             )}
         </div>
 
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+            {lead.score && (
+                <Badge variant={lead.score > 80 ? 'default' : 'secondary'}>
+                    <Star className="mr-1 h-3 w-3" />
+                    {lead.score}
+                </Badge>
+            )}
+            {lead.implementationValue && lead.implementationValue > 0 && (
+                <Badge className={cn(paymentStatusColors[lead.implementationPaymentStatus || 'Não Pago'])}>
+                    <DollarSign className="mr-1 h-3 w-3" />
+                    {lead.implementationPaymentStatus || 'Não Pago'}
+                </Badge>
+            )}
+        </div>
 
         {lead.score && (
-          <div className="flex items-center gap-2 text-sm">
-            <Badge variant={lead.score > 80 ? 'default' : 'secondary'}>
-              <Star className="mr-1 h-3 w-3" />
-              {lead.score}
-            </Badge>
-            <p className="text-xs text-muted-foreground truncate">
-              {lead.rationale}
-            </p>
-          </div>
+          <p className="text-xs text-muted-foreground truncate pt-1">
+            {lead.rationale}
+          </p>
         )}
       </CardContent>
     </Card>
