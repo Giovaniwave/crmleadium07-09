@@ -41,25 +41,25 @@ export function LeadsByStatusChart({ leads }: { leads: Lead[] }) {
     return {
       name: status,
       data: last30Days.map((date) => {
+        const dateObj = new Date(date);
         return {
           date,
           count: leads.filter(
             (lead) =>
-              lead.status === status &&
-              format(new Date(lead.entryDate), "yyyy-MM-dd") <= date
+              lead.status === status && new Date(lead.entryDate) <= dateObj
           ).length,
         };
       }),
     };
   });
-
+  
   const formattedData = last30Days.map((date, index) => {
-    const entry: { date: string; [key: string]: any } = { date };
-    dataByStatus.forEach((status) => {
-      entry[status.name] = status.data[index].count;
+      const entry: { date: string; [key: string]: any } = { date: format(new Date(date), 'dd/MM') };
+      dataByStatus.forEach((status) => {
+        entry[status.name] = status.data[index].count;
+      });
+      return entry;
     });
-    return entry;
-  });
 
   return (
     <Card>
@@ -72,26 +72,37 @@ export function LeadsByStatusChart({ leads }: { leads: Lead[] }) {
       <CardContent>
         <ResponsiveContainer width="100%" height={350}>
           <LineChart data={formattedData}>
-            <CartesianGrid strokeDasharray="3 3" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} />
             <XAxis
               dataKey="date"
-              tickFormatter={(str) => format(new Date(str), "dd/MM")}
+              stroke="hsl(var(--muted-foreground))"
+              fontSize={12}
+              tickLine={false}
+              axisLine={false}
             />
-            <YAxis />
+            <YAxis 
+                stroke="hsl(var(--muted-foreground))"
+                fontSize={12}
+                tickLine={false}
+                axisLine={false}
+                allowDecimals={false}
+            />
             <Tooltip
-              contentStyle={{
-                backgroundColor: "hsl(var(--background))",
-                borderColor: "hsl(var(--border))",
-              }}
+                cursor={{ stroke: 'hsl(var(--primary))', strokeWidth: 1, strokeDasharray: '3 3' }}
+                contentStyle={{
+                    backgroundColor: "hsl(var(--background))",
+                    borderColor: "hsl(var(--border))",
+                    borderRadius: "var(--radius)",
+                }}
             />
-            <Legend />
+            <Legend wrapperStyle={{fontSize: "12px"}}/>
             {leadStatuses.map((status) => (
               <Line
                 key={status}
                 type="monotone"
                 dataKey={status}
                 stroke={statusColors[status]}
-                strokeWidth={2}
+                strokeWidth={2.5}
                 dot={false}
               />
             ))}
