@@ -4,10 +4,9 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import type { Lead, ImplementationPaymentStatus } from '@/types';
-import { format } from 'date-fns';
+import type { Lead, ImplementationPaymentStatus, LeadStatus } from '@/types';
 import { cn } from '@/lib/utils';
-import { User } from 'lucide-react';
+import { User, Tag } from 'lucide-react';
 
 const paymentStatusColors: Record<ImplementationPaymentStatus, string> = {
   'Não Pago': 'bg-red-500/10 text-red-600 border-red-500/20',
@@ -15,11 +14,22 @@ const paymentStatusColors: Record<ImplementationPaymentStatus, string> = {
   'Pago Integralmente': 'bg-green-500/10 text-green-600 border-green-500/20',
 };
 
-export function RecentTransactionsTable({ leads }: { leads: Lead[] }) {
+const leadStatusColors: Record<LeadStatus, string> = {
+  'Novo': 'bg-blue-500/10 text-blue-600 border-blue-500/20',
+  'Em Contato': 'bg-orange-500/10 text-orange-600 border-orange-500/20',
+  'Em Negociação': 'bg-yellow-500/10 text-yellow-600 border-yellow-500/20',
+  'Contratado': 'bg-green-500/10 text-green-600 border-green-500/20',
+  'Remarketing': 'bg-purple-500/10 text-purple-600 border-purple-500/20',
+  'Finalizado': 'bg-red-500/10 text-red-600 border-red-500/20',
+};
+
+export function FinancialPipelineTable({ leads }: { leads: Lead[] }) {
   const sortedLeads = leads
-    .filter(lead => lead.closingDate)
-    .sort((a, b) => new Date(b.closingDate!).getTime() - new Date(a.closingDate!).getTime())
-    .slice(0, 5);
+    .sort((a, b) => (a.implementationValue || 0) - (b.implementationValue || 0))
+    .sort((a, b) => {
+        const statusOrder = ['Em Negociação', 'Contratado'];
+        return statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status);
+    });
   
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('pt-BR', {
@@ -29,16 +39,18 @@ export function RecentTransactionsTable({ leads }: { leads: Lead[] }) {
   };
 
   return (
-    <Card className="h-full">
+    <Card>
       <CardHeader>
-        <CardTitle>Contratos Recentes</CardTitle>
-        <CardDescription>Os 5 últimos leads contratados.</CardDescription>
+        <CardTitle>Pipeline Financeiro</CardTitle>
+        <CardDescription>Leads em negociação e já contratados.</CardDescription>
       </CardHeader>
       <CardContent>
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Cliente</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Nicho</TableHead>
               <TableHead className="text-right">Valor</TableHead>
               <TableHead className="text-center">Pagamento</TableHead>
             </TableRow>
@@ -55,23 +67,38 @@ export function RecentTransactionsTable({ leads }: { leads: Lead[] }) {
                       <div>
                         <p className="font-medium">{lead.name}</p>
                         <p className="text-sm text-muted-foreground">
-                          {format(new Date(lead.closingDate!), 'dd/MM/yyyy')}
+                          {lead.email}
                         </p>
                       </div>
                     </div>
                   </TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className={cn(leadStatusColors[lead.status])}>
+                      {lead.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <Tag className="h-3.5 w-3.5 text-muted-foreground" />
+                      <span className="text-sm">{lead.niche || '-'}</span>
+                    </div>
+                  </TableCell>
                   <TableCell className="text-right font-medium">{formatCurrency(lead.implementationValue || 0)}</TableCell>
                   <TableCell className="text-center">
-                    <Badge variant="outline" className={cn(paymentStatusColors[lead.implementationPaymentStatus || 'Não Pago'])}>
+                    {lead.status === 'Contratado' ? (
+                      <Badge variant="outline" className={cn(paymentStatusColors[lead.implementationPaymentStatus || 'Não Pago'])}>
                         {lead.implementationPaymentStatus || 'Não Pago'}
-                    </Badge>
+                      </Badge>
+                    ) : (
+                      <span className="text-muted-foreground">-</span>
+                    )}
                   </TableCell>
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={3} className="h-24 text-center">
-                  Nenhum contrato recente.
+                <TableCell colSpan={5} className="h-24 text-center">
+                  Nenhum lead em negociação ou contratado.
                 </TableCell>
               </TableRow>
             )}
@@ -81,5 +108,3 @@ export function RecentTransactionsTable({ leads }: { leads: Lead[] }) {
     </Card>
   );
 }
-
-    

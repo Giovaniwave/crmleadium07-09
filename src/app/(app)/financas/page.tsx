@@ -11,7 +11,7 @@ import { DollarSign, TrendingUp, TrendingDown, Target, Banknote, Receipt } from 
 import { format, getMonth, getYear, startOfMonth, subMonths, startOfISOWeek } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { MonthlyRevenueChart } from '@/components/finances/monthly-revenue-chart';
-import { RecentTransactionsTable } from '@/components/finances/recent-transactions-table';
+import { FinancialPipelineTable } from '@/components/finances/financial-pipeline-table';
 
 const StatsCard = ({ title, value, icon: Icon, description }: { title: string; value: string; icon: React.ElementType, description: string }) => (
   <Card>
@@ -49,6 +49,9 @@ export default function FinancasPage() {
 
   const contractedLeads = leads.filter(lead => lead.status === 'Contratado');
   const finalizedLeads = leads.filter(lead => lead.status === 'Finalizado');
+  const negotiationLeads = leads.filter(lead => lead.status === 'Em Negociação');
+  
+  const financialPipelineLeads = [...contractedLeads, ...negotiationLeads];
 
   const potentialRevenue = leads
     .filter(lead => lead.status !== 'Finalizado' && lead.implementationValue)
@@ -113,13 +116,9 @@ export default function FinancasPage() {
           <Skeleton className="h-28" />
           <Skeleton className="h-28" />
         </div>
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
-            <div className="lg:col-span-3">
-                <Skeleton className="h-[400px]" />
-            </div>
-            <div className="lg:col-span-2">
-                <Skeleton className="h-[400px]" />
-            </div>
+        <div className="mt-6 space-y-6">
+            <Skeleton className="h-[400px]" />
+            <Skeleton className="h-[400px]" />
         </div>
       </div>
     );
@@ -166,16 +165,10 @@ export default function FinancasPage() {
           description="Leads 'Finalizado' com valor"
         />
       </div>
-       <div className="mt-6 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-5">
-            <div className="lg:col-span-3">
-                <MonthlyRevenueChart data={monthlyChartData} />
-            </div>
-            <div className="lg:col-span-2">
-                <RecentTransactionsTable leads={contractedLeads} />
-            </div>
+       <div className="mt-6 space-y-6">
+            <MonthlyRevenueChart data={monthlyChartData} />
+            <FinancialPipelineTable leads={financialPipelineLeads} />
         </div>
     </div>
   );
 }
-
-    
