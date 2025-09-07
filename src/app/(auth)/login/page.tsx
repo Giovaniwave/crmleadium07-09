@@ -16,14 +16,14 @@ import {
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { toast } from '@/hooks/use-toast';
-import { collection, query, where, getDocs } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { auth } from '@/lib/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'E-mail inválido.' }),
-  password: z.string(), // A senha não será verificada, mas o campo permanece na UI
+  password: z.string().min(1, { message: 'A senha é obrigatória.' }),
 });
 
 export default function LoginPage() {
@@ -38,25 +38,13 @@ export default function LoginPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      const q = query(collection(db, "leads"), where("email", "==", values.email));
-      const querySnapshot = await getDocs(q);
-
-      if (!querySnapshot.empty) {
-        // Email existe no banco de dados
-        router.push('/dashboard');
-      } else {
-        // Email não encontrado
-        toast({
-          title: 'Erro de Autenticação!',
-          description: 'O e-mail fornecido não foi encontrado.',
-          variant: 'destructive',
-        });
-      }
+      await signInWithEmailAndPassword(auth, values.email, values.password);
+      router.push('/dashboard');
     } catch (error) {
-      console.error('Erro ao verificar o e-mail: ', error);
+      console.error('Erro de autenticação: ', error);
       toast({
-        title: 'Erro!',
-        description: 'Ocorreu um erro ao tentar fazer o login.',
+        title: 'Credenciais inválidas!',
+        description: 'Verifique seu e-mail e senha e tente novamente.',
         variant: 'destructive',
       });
     }
