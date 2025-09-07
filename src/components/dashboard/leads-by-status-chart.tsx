@@ -19,7 +19,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { Lead, LeadStatus } from "@/types";
-import { subDays, format } from "date-fns";
+import { subDays, format, startOfDay } from "date-fns";
 import { leadStatuses } from "@/lib/utils";
 
 const statusColors: Record<LeadStatus, string> = {
@@ -33,33 +33,25 @@ const statusColors: Record<LeadStatus, string> = {
 
 
 export function LeadsByStatusChart({ leads }: { leads: Lead[] }) {
-  const last30Days = Array.from({ length: 30 }, (_, i) =>
-    format(subDays(new Date(), i), "yyyy-MM-dd")
-  ).reverse();
+   const last30Days = Array.from({ length: 30 }, (_, i) => {
+    return startOfDay(subDays(new Date(), i));
+  }).reverse();
 
-  const dataByStatus = leadStatuses.map((status) => {
-    return {
-      name: status,
-      data: last30Days.map((date) => {
-        const dateObj = new Date(date);
-        return {
-          date,
-          count: leads.filter(
-            (lead) =>
-              lead.status === status && new Date(lead.entryDate) <= dateObj
-          ).length,
-        };
-      }),
+  const formattedData = last30Days.map(day => {
+    const dailyData: { date: string, [key: string]: any } = {
+        date: format(day, 'dd/MM'),
     };
+    
+    leadStatuses.forEach(status => {
+        dailyData[status] = leads.filter(lead => 
+            lead.status === status && 
+            startOfDay(new Date(lead.entryDate)) <= day
+        ).length;
+    });
+
+    return dailyData;
   });
   
-  const formattedData = last30Days.map((date, index) => {
-      const entry: { date: string; [key: string]: any } = { date: format(new Date(date), 'dd/MM') };
-      dataByStatus.forEach((status) => {
-        entry[status.name] = status.data[index].count;
-      });
-      return entry;
-    });
 
   return (
     <Card>
@@ -76,7 +68,7 @@ export function LeadsByStatusChart({ leads }: { leads: Lead[] }) {
               {leadStatuses.map((status) => (
                 <linearGradient key={status} id={`color${status.replace(/\s+/g, '')}`} x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor={statusColors[status]} stopOpacity={0.8}/>
-                  <stop offset="95%" stopColor={statusColors[status]} stopOpacity={0}/>
+                  <stop offset="95%" stopColor={statusColors[status]} stopOpacity={0.1}/>
                 </linearGradient>
               ))}
             </defs>
@@ -111,7 +103,7 @@ export function LeadsByStatusChart({ leads }: { leads: Lead[] }) {
                 dataKey={status}
                 stackId="1"
                 stroke={statusColors[status]}
-                strokeWidth={2}
+                strokeWidth={0}
                 fill={`url(#color${status.replace(/\s+/g, '')})`}
               />
             ))}
