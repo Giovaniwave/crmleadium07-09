@@ -5,7 +5,6 @@ import {
   SidebarHeader,
   SidebarContent,
   SidebarInset,
-  SidebarFooter,
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import { SidebarNav } from '@/components/layout/sidebar-nav';
@@ -38,15 +37,17 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <SidebarContent>
             <SidebarNav />
           </SidebarContent>
-          <SidebarFooter className="group-data-[collapsible=icon]:hidden p-4 text-center text-xs text-sidebar-foreground/60">
-            <p>&copy; {new Date().getFullYear()} Leadium. Todos os direitos reservados.</p>
-          </SidebarFooter>
         </Sidebar>
         <SidebarInset>
-          <Header />
-          <main className="flex-1 overflow-y-auto bg-gray-50/50">
-            {children}
-          </main>
+           <div className="flex flex-col min-h-screen">
+              <Header />
+              <main className="flex-1 bg-gray-50/50">
+                {children}
+              </main>
+              <footer className="p-4 text-center text-xs text-muted-foreground">
+                <p>&copy; {new Date().getFullYear()} Leadium. Todos os direitos reservados.</p>
+              </footer>
+            </div>
         </SidebarInset>
       </SidebarProvider>
   );
