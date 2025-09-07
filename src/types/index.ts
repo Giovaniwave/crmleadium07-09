@@ -1,4 +1,5 @@
 
+
 export type LeadStatus =
   | 'Novo'
   | 'Em Contato'
@@ -6,6 +7,8 @@ export type LeadStatus =
   | 'Contratado'
   | 'Remarketing'
   | 'Finalizado';
+
+export type ImplementationPaymentStatus = 'Não Pago' | '50% Pago' | 'Pago Integralmente';
 
 export type Lead = {
   id: string;
@@ -35,4 +38,5 @@ export type Lead = {
   };
   implementationValue?: number;
   commissionPercentage?: number;
+  implementationPaymentStatus?: ImplementationPaymentStatus;
 };

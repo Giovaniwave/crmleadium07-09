@@ -27,6 +27,7 @@ import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Lead } from '@/types';
 import { useEffect } from 'react';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 const formSchema = z.object({
   implementationValue: z.coerce.number().min(0, {
@@ -35,6 +36,7 @@ const formSchema = z.object({
   commissionPercentage: z.coerce.number().min(0).max(100, {
     message: 'A comissão deve ser entre 0 e 100%.',
   }).optional(),
+  implementationPaymentStatus: z.enum(['Não Pago', '50% Pago', 'Pago Integralmente']).optional(),
 });
 
 type ContractLeadDialogProps = {
@@ -53,6 +55,7 @@ export function ContractLeadDialog({
     defaultValues: {
       implementationValue: 0,
       commissionPercentage: 0,
+      implementationPaymentStatus: 'Não Pago',
     },
   });
 
@@ -60,6 +63,7 @@ export function ContractLeadDialog({
     if (lead) {
       form.setValue('implementationValue', lead.implementationValue || 0);
       form.setValue('commissionPercentage', lead.commissionPercentage || 0);
+      form.setValue('implementationPaymentStatus', lead.implementationPaymentStatus || 'Não Pago');
     }
   }, [lead, form]);
 
@@ -71,14 +75,18 @@ export function ContractLeadDialog({
       const updateData: Partial<Lead> = {
         implementationValue: values.implementationValue,
         commissionPercentage: values.commissionPercentage,
-        status: 'Contratado',
-        closingDate: lead.status !== 'Contratado' ? new Date().toISOString() : lead.closingDate,
+        implementationPaymentStatus: values.implementationPaymentStatus,
       };
+
+      if (lead.status !== 'Contratado' && values.implementationValue && values.implementationValue > 0) {
+        updateData.status = 'Contratado';
+        updateData.closingDate = new Date().toISOString();
+      }
 
       await updateDoc(leadRef, updateData);
 
       toast({
-        title: 'Lead Contratado!',
+        title: 'Valores do Lead Atualizados!',
         description: `Os dados financeiros do lead "${lead.name}" foram salvos.`,
       });
       
@@ -101,10 +109,8 @@ export function ContractLeadDialog({
     }
   };
   
-  const title = lead?.status === 'Contratado' ? `Editar Valores: ${lead?.name}` : `Contratar Lead: ${lead?.name}`;
-  const description = lead?.status === 'Contratado'
-    ? 'Ajuste os valores de implementação e comissão para este contrato.'
-    : 'Preencha os valores para mover o lead para "Contratado".';
+  const title = `Editar Valores: ${lead?.name}`;
+  const description = 'Ajuste os valores de implementação, comissão e status do pagamento para este contrato.';
 
 
   return (
@@ -145,12 +151,56 @@ export function ContractLeadDialog({
               )}
             />
 
+            <FormField
+              control={form.control}
+              name="implementationPaymentStatus"
+              render={({ field }) => (
+                <FormItem className="space-y-3">
+                  <FormLabel>Status do Pagamento da Implementação</FormLabel>
+                  <FormControl>
+                    <RadioGroup
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      className="flex flex-col space-y-1"
+                    >
+                      <FormItem className="flex items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="Não Pago" />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          Não Pago
+                        </FormLabel>
+                      </FormItem>
+                      <FormItem className="flex items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="50% Pago" />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          50% Pago
+                        </FormLabel>
+                      </FormItem>
+                      <FormItem className="flex items-center space-x-3 space-y-0">
+                        <FormControl>
+                          <RadioGroupItem value="Pago Integralmente" />
+                        </FormControl>
+                        <FormLabel className="font-normal">
+                          Pago Integralmente
+                        </FormLabel>
+                      </FormItem>
+                    </RadioGroup>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => onClose()}>
                 Cancelar
               </Button>
               <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? 'Salvando...' : 'Salvar e Contratar'}
+                {form.formState.isSubmitting ? 'Salvando...' : 'Salvar'}
               </Button>
             </DialogFooter>
           </form>

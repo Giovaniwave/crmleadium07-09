@@ -8,11 +8,12 @@ import {
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/sheet';
-import type { Lead } from '@/types';
-import { User, Mail, Phone, Calendar, Info, CheckCircle, Flame, Clock, Radio, BarChart2 } from 'lucide-react';
+import type { Lead, ImplementationPaymentStatus } from '@/types';
+import { User, Mail, Phone, Calendar, Info, CheckCircle, Flame, Clock, Radio, BarChart2, DollarSign, Percent, CreditCard } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 
 type LeadDetailsSheetProps = {
   lead: Lead | null;
@@ -20,15 +21,22 @@ type LeadDetailsSheetProps = {
   onOpenChange: (open: boolean) => void;
 };
 
-const DetailItem = ({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: React.ReactNode }) => (
+const DetailItem = ({ icon: Icon, label, value, children }: { icon: React.ElementType, label: string, value?: React.ReactNode, children?: React.ReactNode }) => (
   <div className="flex items-start gap-3">
     <Icon className="h-5 w-5 text-muted-foreground mt-1" />
     <div>
       <p className="text-sm font-medium text-muted-foreground">{label}</p>
-      <p className="text-base text-foreground">{value || '-'}</p>
+      {value ? <p className="text-base text-foreground">{value}</p> : null}
+      {children}
     </div>
   </div>
 );
+
+const paymentStatusColors: Record<ImplementationPaymentStatus, string> = {
+    'Não Pago': 'bg-red-500/10 text-red-600 border-red-500/20',
+    '50% Pago': 'bg-yellow-500/10 text-yellow-600 border-yellow-500/20',
+    'Pago Integralmente': 'bg-green-500/10 text-green-600 border-green-500/20',
+};
 
 export function LeadDetailsSheet({ lead, open, onOpenChange }: LeadDetailsSheetProps) {
   if (!lead) return null;
@@ -54,27 +62,47 @@ export function LeadDetailsSheet({ lead, open, onOpenChange }: LeadDetailsSheetP
             <h4 className="font-semibold text-lg">Informações de Contato</h4>
             <DetailItem icon={Mail} label="Email" value={lead.email} />
             <DetailItem icon={Phone} label="WhatsApp" value={lead.whatsapp} />
-             <div className="flex items-start gap-3">
-                <Info className="h-5 w-5 text-muted-foreground mt-1" />
-                <div>
-                <p className="text-sm font-medium text-muted-foreground">Status</p>
+             <DetailItem icon={Info} label="Status">
                 <Badge variant="secondary" className="text-base">{lead.status}</Badge>
-                </div>
-            </div>
-            <div className="flex items-start gap-3">
-                <Flame className="h-5 w-5 text-muted-foreground mt-1" />
-                <div>
-                <p className="text-sm font-medium text-muted-foreground">Score</p>
+            </DetailItem>
+             <DetailItem icon={Flame} label="Score">
                  {lead.score ? (
                     <Badge variant={lead.score > 80 ? 'default' : 'outline'} className="text-base">
                         <Star className="mr-1 h-3 w-3" />
                         {lead.score}
                     </Badge>
-                ) : '-'}
-                </div>
-            </div>
+                ) : <p className="text-base text-foreground">-</p>}
+            </DetailItem>
              {lead.rationale && <DetailItem icon={Info} label="Justificativa do Score" value={lead.rationale} />}
           </div>
+
+          {/* Financeiro */}
+          {lead.status === 'Contratado' && (
+            <div className="space-y-4 p-4 rounded-lg border">
+                <h4 className="font-semibold text-lg">Financeiro</h4>
+                <DetailItem 
+                    icon={DollarSign} 
+                    label="Valor de Implementação" 
+                    value={lead.implementationValue ? `R$ ${lead.implementationValue.toFixed(2)}` : 'Não definido'} 
+                />
+                <DetailItem 
+                    icon={Percent} 
+                    label="Comissão sobre o Expert" 
+                    value={lead.commissionPercentage ? `${lead.commissionPercentage}%` : 'Não definido'} 
+                />
+                <DetailItem icon={CreditCard} label="Status do Pagamento">
+                    {lead.implementationPaymentStatus ? (
+                        <Badge className={cn('text-base', paymentStatusColors[lead.implementationPaymentStatus])}>
+                           {lead.implementationPaymentStatus}
+                        </Badge>
+                    ) : (
+                        <Badge className={cn('text-base', paymentStatusColors['Não Pago'])}>
+                           Não Pago
+                        </Badge>
+                    )}
+                </DetailItem>
+            </div>
+          )}
 
           {/* Detalhes do Lead */}
            <div className="space-y-4 p-4 rounded-lg border">
