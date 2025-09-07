@@ -38,8 +38,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           <SidebarContent>
             <SidebarNav />
           </SidebarContent>
-          <SidebarFooter className="group-data-[collapsible=icon]:hidden">
-            
+          <SidebarFooter className="group-data-[collapsible=icon]:hidden p-4 text-center text-xs text-sidebar-foreground/60">
+            <p>&copy; {new Date().getFullYear()} Leadium. Todos os direitos reservados.</p>
           </SidebarFooter>
         </Sidebar>
         <SidebarInset>
