@@ -109,17 +109,13 @@ export function ContractLeadDialog({
     }
   };
   
-  const title = `Editar Valores: ${lead?.name}`;
-  const description = 'Ajuste os valores de implementação, comissão e status do pagamento para este contrato.';
-
-
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
+          <DialogTitle>Editar Valores: {lead?.name}</DialogTitle>
           <DialogDescription>
-            {description}
+            Ajuste os valores de implementação, comissão e status do pagamento para este contrato.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
