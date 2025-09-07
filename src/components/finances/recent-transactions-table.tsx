@@ -29,7 +29,7 @@ export function RecentTransactionsTable({ leads }: { leads: Lead[] }) {
   };
 
   return (
-    <Card>
+    <Card className="h-full">
       <CardHeader>
         <CardTitle>Contratos Recentes</CardTitle>
         <CardDescription>Os 5 últimos leads contratados.</CardDescription>
@@ -82,3 +82,4 @@ export function RecentTransactionsTable({ leads }: { leads: Lead[] }) {
   );
 }
 
+    

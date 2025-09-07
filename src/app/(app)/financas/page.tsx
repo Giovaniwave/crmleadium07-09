@@ -166,7 +166,7 @@ export default function FinancasPage() {
           description="Leads 'Finalizado' com valor"
         />
       </div>
-       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-5">
+       <div className="mt-6 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-5">
             <div className="lg:col-span-3">
                 <MonthlyRevenueChart data={monthlyChartData} />
             </div>
@@ -177,3 +177,5 @@ export default function FinancasPage() {
     </div>
   );
 }
+
+    
