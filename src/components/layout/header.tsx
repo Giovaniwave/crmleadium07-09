@@ -32,7 +32,7 @@ export function Header() {
 
   return (
     <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
-      <SidebarTrigger className="hidden md:flex" />
+      <SidebarTrigger className="md:hidden" />
       <div className="flex w-full items-center justify-end gap-4">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
