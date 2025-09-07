@@ -12,19 +12,7 @@ import { format, getMonth, getYear, startOfMonth, subMonths, startOfISOWeek } fr
 import { ptBR } from 'date-fns/locale';
 import { MonthlyRevenueChart } from '@/components/finances/monthly-revenue-chart';
 import { FinancialPipelineTable } from '@/components/finances/financial-pipeline-table';
-
-const StatsCard = ({ title, value, icon: Icon, description }: { title: string; value: string; icon: React.ElementType, description: string }) => (
-  <Card>
-    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-      <CardTitle className="text-sm font-medium">{title}</CardTitle>
-      <Icon className="h-5 w-5 text-muted-foreground" />
-    </CardHeader>
-    <CardContent>
-      <div className="text-2xl font-bold">{value}</div>
-      <p className="text-xs text-muted-foreground">{description}</p>
-    </CardContent>
-  </Card>
-);
+import { StatsCard } from '@/components/dashboard/stats-card';
 
 export default function FinancasPage() {
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -133,36 +121,48 @@ export default function FinancasPage() {
           value={formatCurrency(potentialRevenue)} 
           icon={TrendingUp}
           description="Soma de todos os leads no funil"
+          iconColor="text-blue-500"
+          bgColor="bg-blue-100"
         />
         <StatsCard 
           title="Faturamento Realizado" 
           value={formatCurrency(realizedRevenue)} 
           icon={DollarSign}
           description="Soma dos leads 'Contratado'"
+          iconColor="text-green-500"
+          bgColor="bg-green-100"
         />
         <StatsCard 
             title="Total Recebido" 
             value={formatCurrency(totalReceived)} 
             icon={Banknote}
             description="Valor efetivamente pago"
+            iconColor="text-teal-500"
+            bgColor="bg-teal-100"
         />
         <StatsCard 
             title="Total a Receber" 
             value={formatCurrency(totalReceivable)} 
             icon={Receipt}
             description="Valor pendente de contratados"
+            iconColor="text-orange-500"
+            bgColor="bg-orange-100"
         />
         <StatsCard 
           title="Ticket Médio" 
           value={formatCurrency(averageTicket)} 
           icon={Target}
           description="Valor médio por contrato fechado"
+          iconColor="text-purple-500"
+          bgColor="bg-purple-100"
         />
         <StatsCard 
           title="Valor Perdido" 
           value={formatCurrency(lostValue)} 
           icon={TrendingDown}
           description="Leads 'Finalizado' com valor"
+          iconColor="text-red-500"
+          bgColor="bg-red-100"
         />
       </div>
        <div className="mt-6 space-y-6">
