@@ -11,17 +11,24 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { useAuth } from "@/components/layout/auth-provider";
 import { LogOut, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-
 export function Header() {
   const router = useRouter();
+  const { user, logout } = useAuth();
 
   const handleLogout = async () => {
+    await logout();
     router.push('/login');
   };
+
+  const getInitials = (name: string | null | undefined) => {
+    if (!name) return 'U';
+    return name.charAt(0).toUpperCase();
+  }
 
   return (
     <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
@@ -30,12 +37,14 @@ export function Header() {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Avatar className="h-8 w-8 cursor-pointer">
-              <AvatarImage src={''} alt="User" />
-              <AvatarFallback>{'U'}</AvatarFallback>
+              <AvatarImage src={user?.photoURL ?? ''} alt={user?.displayName ?? 'User'} />
+              <AvatarFallback className="bg-black text-white">
+                {getInitials(user?.displayName)}
+              </AvatarFallback>
             </Avatar>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>{'Minha Conta'}</DropdownMenuLabel>
+            <DropdownMenuLabel>{user?.displayName || 'Minha Conta'}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
                 <Link href="/profile">
