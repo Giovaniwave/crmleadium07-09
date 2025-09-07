@@ -33,4 +33,6 @@ export type Lead = {
   agent: {
     name: string;
   };
+  implementationValue?: number;
+  commissionPercentage?: number;
 };

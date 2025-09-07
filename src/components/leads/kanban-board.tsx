@@ -11,6 +11,7 @@ import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { toast } from '@/hooks/use-toast';
 import { leadStatuses } from '@/lib/utils';
+import { ContractLeadDialog } from './contract-lead-dialog';
 
 function KanbanCard({ lead, onClick }: { lead: Lead, onClick: () => void }) {
   return (
@@ -19,6 +20,7 @@ function KanbanCard({ lead, onClick }: { lead: Lead, onClick: () => void }) {
       draggable
       onDragStart={(e) => {
         e.dataTransfer.setData('leadId', lead.id);
+        e.dataTransfer.setData('currentStatus', lead.status);
       }}
       onClick={onClick}
     >
@@ -76,7 +78,7 @@ function KanbanColumn({
 }: {
   status: LeadStatus;
   leads: Lead[];
-  onDrop: (status: LeadStatus, leadId: string) => void;
+  onDrop: (status: LeadStatus, leadId: string, currentStatus: LeadStatus) => void;
   onLeadClick: (lead: Lead) => void;
 }) {
   const [isOver, setIsOver] = useState(false);
@@ -94,8 +96,9 @@ function KanbanColumn({
     e.preventDefault();
     setIsOver(false);
     const leadId = e.dataTransfer.getData('leadId');
+    const currentStatus = e.dataTransfer.getData('currentStatus') as LeadStatus;
     if (leadId) {
-      onDrop(status, leadId);
+      onDrop(status, leadId, currentStatus);
     }
   };
 
@@ -138,16 +141,25 @@ function KanbanColumn({
 
 export function KanbanBoard({ leads: initialLeads, onLeadClick }: { leads: Lead[], onLeadClick: (lead: Lead) => void; }) {
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
+  const [contractLead, setContractLead] = useState<Lead | null>(null);
 
   useEffect(() => {
     setLeads(initialLeads);
   }, [initialLeads]);
 
 
-  const handleDrop = async (newStatus: LeadStatus, leadId: string) => {
-    const leadToUpdate = leads.find(lead => lead.id === leadId);
-    if (leadToUpdate && leadToUpdate.status === newStatus) return;
+  const handleDrop = async (newStatus: LeadStatus, leadId: string, currentStatus: LeadStatus) => {
+    if (newStatus === currentStatus) return;
+
+    if (newStatus === 'Contratado') {
+      const leadToContract = leads.find(lead => lead.id === leadId);
+      if (leadToContract) {
+        setContractLead(leadToContract);
+      }
+      return;
+    }
     
+    // Optimistic UI update
     setLeads((prevLeads) =>
       prevLeads.map((lead) =>
         lead.id === leadId ? { ...lead, status: newStatus } : lead
@@ -156,11 +168,7 @@ export function KanbanBoard({ leads: initialLeads, onLeadClick }: { leads: Lead[
 
     const leadRef = doc(db, 'leads', leadId);
     try {
-      const updateData: { status: LeadStatus; closingDate?: string } = { status: newStatus };
-      if (newStatus === 'Contratado') {
-        updateData.closingDate = new Date().toISOString();
-      }
-      await updateDoc(leadRef, updateData);
+      await updateDoc(leadRef, { status: newStatus });
 
       toast({
           title: "Status Atualizado!",
@@ -168,7 +176,12 @@ export function KanbanBoard({ leads: initialLeads, onLeadClick }: { leads: Lead[
       })
     } catch (error) {
         console.error("Error updating lead status: ", error);
-         setLeads(initialLeads);
+         // Revert UI on error
+         setLeads((prevLeads) =>
+            prevLeads.map((lead) =>
+              lead.id === leadId ? { ...lead, status: currentStatus } : lead
+            )
+          );
          toast({
             title: "Erro!",
             description: "Não foi possível atualizar o status do lead.",
@@ -177,7 +190,12 @@ export function KanbanBoard({ leads: initialLeads, onLeadClick }: { leads: Lead[
     }
   };
 
+  const handleContractDialogClose = () => {
+    setContractLead(null);
+  }
+
   return (
+    <>
     <div
       className="flex gap-6 overflow-x-auto p-1"
     >
@@ -191,5 +209,11 @@ export function KanbanBoard({ leads: initialLeads, onLeadClick }: { leads: Lead[
         />
       ))}
     </div>
+    <ContractLeadDialog 
+        lead={contractLead}
+        open={!!contractLead}
+        onClose={handleContractDialogClose}
+    />
+    </>
   );
 }
