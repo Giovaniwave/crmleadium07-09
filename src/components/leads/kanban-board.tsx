@@ -34,7 +34,7 @@ function KanbanCard({ lead, onEditClick, onDetailsClick }: { lead: Lead, onEditC
                     <MoreHorizontal className="h-4 w-4" />
                 </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
                 <DropdownMenuItem onClick={() => { onEditClick() }}>
                     <Edit className="mr-2 h-4 w-4" />
                     Editar Valores
