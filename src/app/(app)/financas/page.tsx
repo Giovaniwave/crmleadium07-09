@@ -8,7 +8,7 @@ import type { Lead } from '@/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DollarSign, TrendingUp, TrendingDown, Target, Banknote, Receipt } from 'lucide-react';
-import { format, getMonth, getYear, startOfMonth, subMonths } from 'date-fns';
+import { format, getMonth, getYear, startOfMonth, subMonths, startOfISOWeek } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { MonthlyRevenueChart } from '@/components/finances/monthly-revenue-chart';
 import { RecentTransactionsTable } from '@/components/finances/recent-transactions-table';
@@ -84,27 +84,22 @@ export default function FinancasPage() {
   const lostValue = finalizedLeads
     .reduce((acc, lead) => acc + (lead.implementationValue || 0), 0);
     
+  const monthlyRevenue: { [key: string]: number } = {};
+  contractedLeads.forEach(lead => {
+      if(lead.closingDate) {
+          const monthKey = format(new Date(lead.closingDate), 'yyyy-MM');
+          monthlyRevenue[monthKey] = (monthlyRevenue[monthKey] || 0) + (lead.implementationValue || 0);
+      }
+  });
+
   const monthlyChartData = Array.from({ length: 12 }, (_, i) => {
     const date = subMonths(new Date(), i);
-    return { name: format(date, 'MMM/yy', { locale: ptBR }), total: 0 };
+    const monthKey = format(date, 'yyyy-MM');
+    return { 
+        name: format(date, 'MMM/yy', { locale: ptBR }), 
+        total: monthlyRevenue[monthKey] || 0 
+    };
   }).reverse();
-
-  contractedLeads.forEach(lead => {
-    if (lead.closingDate) {
-      const closingDate = new Date(lead.closingDate);
-      const month = getMonth(closingDate);
-      const year = getYear(closingDate);
-      const chartEntry = monthlyChartData.find(d => {
-        const [chartMonth, chartYear] = d.name.split('/');
-        const monthIndex = ptBR.localize?.month(ptBR.locale.months.findIndex(m => m.toLowerCase().startsWith(chartMonth.toLowerCase())), {width: 'abbreviated'})
-        const date = new Date(`${monthIndex} 1, 20${chartYear}`);
-        return getMonth(date) === month && getYear(date) === year;
-      });
-      if (chartEntry) {
-        chartEntry.total += lead.implementationValue || 0;
-      }
-    }
-  });
 
 
   if (loading) {
